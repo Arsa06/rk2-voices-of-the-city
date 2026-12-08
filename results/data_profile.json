@@ -1,0 +1,40 @@
+{
+  "dataset_source": "mteb/sib200 (FLORES-200 multilingual topic benchmark)",
+  "embedding_model": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+  "seed": 42,
+  "num_rows": 3596,
+  "embedding_dim": 384,
+  "languages": {
+    "en": 899,
+    "ru": 899,
+    "kk": 899,
+    "de": 899
+  },
+  "topics": {
+    "science/technology": 904,
+    "travel": 712,
+    "politics": 520,
+    "sports": 436,
+    "health": 396,
+    "entertainment": 332,
+    "geography": 296
+  },
+  "splits": {
+    "train": 2804,
+    "validation": 396,
+    "test": 396
+  },
+  "word_count_stats": {
+    "mean": 19.74,
+    "std": 6.99,
+    "median": 19.0,
+    "min": 4,
+    "max": 54
+  },
+  "checksums_sha256": {
+    "sib200_multilingual_raw.csv": "f05d877cbe99bb074fc2dcd31e1ec39430bb56ff9d909fa5d00c509afe6287fd",
+    "voices_dataset.csv": "dbacf1ac647919cfe981582d0c0555afbaec0c5afead1ffa272b1b0312958503",
+    "embeddings.npy": "b62b23da52639305f9b90a41b0c96eae2febb95ab61ae61238f095fc5497fe46"
+  },
+  "elapsed_seconds": 119.28
+}

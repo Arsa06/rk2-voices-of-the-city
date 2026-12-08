@@ -1,0 +1,24 @@
+# Core numerical & data stack (Python 3.13)
+numpy==2.5.3
+pandas==3.0.6
+scipy==1.18.1
+scikit-learn==1.9.1
+matplotlib==3.11.2
+seaborn==0.13.2
+
+# Multilingual NLP & Dimensionality Reduction
+torch>=2.2
+sentence-transformers==6.3.0
+transformers>=5.0
+datasets==5.2.0
+umap-learn==0.6.0
+
+# Deployment, Testing & Tooling (Stages 4-5)
+fastapi==0.165.2
+uvicorn==0.56.0
+pydantic>=2.9.0
+pytest==9.2.0
+httpx==0.29.0
+ruff==0.17.6
+nbformat==5.11.1
+nbconvert==7.17.2
