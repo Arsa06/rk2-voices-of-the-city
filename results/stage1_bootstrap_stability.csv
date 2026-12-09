@@ -1,0 +1,5 @@
+pipeline,bootstrap_runs,ari_mean,ari_std,ari_min,ari_max
+PCA-15 + KMeans,20,0.7542,0.1096,0.6,0.939
+PCA-15 + Agglomerative,20,0.4849,0.0597,0.417,0.6339
+UMAP-15 + KMeans,20,0.6718,0.0536,0.5358,0.7381
+UMAP-15 + Agglomerative,20,0.6174,0.0452,0.5243,0.6961

@@ -1,0 +1,11 @@
+space,eps_cosine,n_clusters,noise_pct,nmi_topic_non_noise
+Raw-384D,0.2,4,85.04,0.1131
+Raw-384D,0.3,14,80.26,0.2813
+Raw-384D,0.4,33,56.23,0.3162
+Raw-384D,0.5,5,19.47,0.0343
+Raw-384D,0.6,1,1.89,0.0
+Lang-Centered-384D,0.2,3,89.27,0.1273
+Lang-Centered-384D,0.3,11,85.21,0.3118
+Lang-Centered-384D,0.4,42,69.08,0.4002
+Lang-Centered-384D,0.5,10,29.98,0.0687
+Lang-Centered-384D,0.6,1,2.75,0.0

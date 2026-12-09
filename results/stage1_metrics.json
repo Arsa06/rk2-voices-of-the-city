@@ -1,0 +1,314 @@
+{
+  "thesis": "In multilingual text, clusters capture language before meaning.",
+  "pca_explained_variance": {
+    "2d": 0.1643,
+    "15d": 0.4166,
+    "50d": 0.703
+  },
+  "cosine_structure": [
+    {
+      "pair_type": "Diff Lang | Exact Translation",
+      "pair_count": 5394,
+      "raw_cos_mean": 0.6392,
+      "raw_cos_std": 0.33,
+      "centered_cos_mean": 0.6499,
+      "centered_cos_std": 0.3038
+    },
+    {
+      "pair_type": "Same Lang | Same Topic",
+      "pair_count": 265616,
+      "raw_cos_mean": 0.2156,
+      "raw_cos_std": 0.2562,
+      "centered_cos_mean": 0.0917,
+      "centered_cos_std": 0.2426
+    },
+    {
+      "pair_type": "Diff Lang | Same Topic (Non-Parallel)",
+      "pair_count": 796848,
+      "raw_cos_mean": 0.1096,
+      "raw_cos_std": 0.1283,
+      "centered_cos_mean": 0.067,
+      "centered_cos_std": 0.127
+    },
+    {
+      "pair_type": "Same Lang | Diff Topic",
+      "pair_count": 1348988,
+      "raw_cos_mean": 0.1249,
+      "raw_cos_std": 0.2551,
+      "centered_cos_mean": -0.0035,
+      "centered_cos_std": 0.2233
+    },
+    {
+      "pair_type": "Diff Lang | Diff Topic",
+      "pair_count": 4046964,
+      "raw_cos_mean": 0.0334,
+      "raw_cos_std": 0.0941,
+      "centered_cos_mean": -0.0141,
+      "centered_cos_std": 0.0944
+    }
+  ],
+  "methods_comparison": [
+    {
+      "pipeline": "Raw | PCA-15 + KMeans (k=7)",
+      "space": "raw",
+      "k": 7,
+      "silhouette_mean": 0.307,
+      "silhouette_std": 0.003,
+      "nmi_topic_mean": 0.3614,
+      "nmi_topic_std": 0.0111,
+      "ari_topic_mean": 0.286,
+      "ari_topic_std": 0.0153,
+      "nmi_lang_mean": 0.1709,
+      "nmi_lang_std": 0.0006,
+      "ari_lang_mean": 0.1426
+    },
+    {
+      "pipeline": "Raw | UMAP-15 + KMeans (k=7)",
+      "space": "raw",
+      "k": 7,
+      "silhouette_mean": 0.4594,
+      "silhouette_std": 0.0049,
+      "nmi_topic_mean": 0.3655,
+      "nmi_topic_std": 0.0088,
+      "ari_topic_mean": 0.2588,
+      "ari_topic_std": 0.0108,
+      "nmi_lang_mean": 0.1643,
+      "nmi_lang_std": 0.0006,
+      "ari_lang_mean": 0.1358
+    },
+    {
+      "pipeline": "Raw | PCA-15 + Agglomerative (k=7)",
+      "space": "raw",
+      "k": 7,
+      "silhouette_mean": 0.2531,
+      "silhouette_std": 0.0,
+      "nmi_topic_mean": 0.2968,
+      "nmi_topic_std": 0.0,
+      "ari_topic_mean": 0.1997,
+      "ari_topic_std": 0.0,
+      "nmi_lang_mean": 0.1746,
+      "nmi_lang_std": 0.0,
+      "ari_lang_mean": 0.1433
+    },
+    {
+      "pipeline": "Raw | UMAP-15 + Agglomerative (k=7)",
+      "space": "raw",
+      "k": 7,
+      "silhouette_mean": 0.4528,
+      "silhouette_std": 0.0063,
+      "nmi_topic_mean": 0.3527,
+      "nmi_topic_std": 0.0124,
+      "ari_topic_mean": 0.2616,
+      "ari_topic_std": 0.0221,
+      "nmi_lang_mean": 0.1634,
+      "nmi_lang_std": 0.0004,
+      "ari_lang_mean": 0.1351
+    },
+    {
+      "pipeline": "Raw | UMAP-15 + KMeans (k=4 langs)",
+      "space": "raw",
+      "k": 4,
+      "silhouette_mean": 0.4457,
+      "silhouette_std": 0.0044,
+      "nmi_topic_mean": 0.2884,
+      "nmi_topic_std": 0.0024,
+      "ari_topic_mean": 0.2498,
+      "ari_topic_std": 0.0035,
+      "nmi_lang_mean": 0.1928,
+      "nmi_lang_std": 0.0016,
+      "ari_lang_mean": 0.1322
+    },
+    {
+      "pipeline": "Lang-Centered | PCA-15 + KMeans (k=7)",
+      "space": "centered",
+      "k": 7,
+      "silhouette_mean": 0.2533,
+      "silhouette_std": 0.001,
+      "nmi_topic_mean": 0.3706,
+      "nmi_topic_std": 0.0057,
+      "ari_topic_mean": 0.3046,
+      "ari_topic_std": 0.0154,
+      "nmi_lang_mean": 0.1218,
+      "nmi_lang_std": 0.0005,
+      "ari_lang_mean": 0.0846
+    },
+    {
+      "pipeline": "Lang-Centered | UMAP-15 + KMeans (k=7)",
+      "space": "centered",
+      "k": 7,
+      "silhouette_mean": 0.4477,
+      "silhouette_std": 0.0039,
+      "nmi_topic_mean": 0.4258,
+      "nmi_topic_std": 0.0105,
+      "ari_topic_mean": 0.3489,
+      "ari_topic_std": 0.0111,
+      "nmi_lang_mean": 0.1246,
+      "nmi_lang_std": 0.0003,
+      "ari_lang_mean": 0.0833
+    },
+    {
+      "pipeline": "Lang-Centered | PCA-15 + Agglomerative (k=7)",
+      "space": "centered",
+      "k": 7,
+      "silhouette_mean": 0.1758,
+      "silhouette_std": 0.0,
+      "nmi_topic_mean": 0.2439,
+      "nmi_topic_std": 0.0,
+      "ari_topic_mean": 0.1731,
+      "ari_topic_std": 0.0,
+      "nmi_lang_mean": 0.2443,
+      "nmi_lang_std": 0.0,
+      "ari_lang_mean": 0.1505
+    },
+    {
+      "pipeline": "Lang-Centered | UMAP-15 + Agglomerative (k=7)",
+      "space": "centered",
+      "k": 7,
+      "silhouette_mean": 0.4057,
+      "silhouette_std": 0.0158,
+      "nmi_topic_mean": 0.3627,
+      "nmi_topic_std": 0.0267,
+      "ari_topic_mean": 0.2769,
+      "ari_topic_std": 0.0341,
+      "nmi_lang_mean": 0.1242,
+      "nmi_lang_std": 0.0008,
+      "ari_lang_mean": 0.0824
+    }
+  ],
+  "dbscan_sweep": [
+    {
+      "space": "Raw-384D",
+      "eps_cosine": 0.2,
+      "n_clusters": 4,
+      "noise_pct": 85.04,
+      "nmi_topic_non_noise": 0.1131
+    },
+    {
+      "space": "Raw-384D",
+      "eps_cosine": 0.3,
+      "n_clusters": 14,
+      "noise_pct": 80.26,
+      "nmi_topic_non_noise": 0.2813
+    },
+    {
+      "space": "Raw-384D",
+      "eps_cosine": 0.4,
+      "n_clusters": 33,
+      "noise_pct": 56.23,
+      "nmi_topic_non_noise": 0.3162
+    },
+    {
+      "space": "Raw-384D",
+      "eps_cosine": 0.5,
+      "n_clusters": 5,
+      "noise_pct": 19.47,
+      "nmi_topic_non_noise": 0.0343
+    },
+    {
+      "space": "Raw-384D",
+      "eps_cosine": 0.6,
+      "n_clusters": 1,
+      "noise_pct": 1.89,
+      "nmi_topic_non_noise": 0.0
+    },
+    {
+      "space": "Lang-Centered-384D",
+      "eps_cosine": 0.2,
+      "n_clusters": 3,
+      "noise_pct": 89.27,
+      "nmi_topic_non_noise": 0.1273
+    },
+    {
+      "space": "Lang-Centered-384D",
+      "eps_cosine": 0.3,
+      "n_clusters": 11,
+      "noise_pct": 85.21,
+      "nmi_topic_non_noise": 0.3118
+    },
+    {
+      "space": "Lang-Centered-384D",
+      "eps_cosine": 0.4,
+      "n_clusters": 42,
+      "noise_pct": 69.08,
+      "nmi_topic_non_noise": 0.4002
+    },
+    {
+      "space": "Lang-Centered-384D",
+      "eps_cosine": 0.5,
+      "n_clusters": 10,
+      "noise_pct": 29.98,
+      "nmi_topic_non_noise": 0.0687
+    },
+    {
+      "space": "Lang-Centered-384D",
+      "eps_cosine": 0.6,
+      "n_clusters": 1,
+      "noise_pct": 2.75,
+      "nmi_topic_non_noise": 0.0
+    }
+  ],
+  "bootstrap_stability": [
+    {
+      "pipeline": "PCA-15 + KMeans",
+      "bootstrap_runs": 20,
+      "ari_mean": 0.7542,
+      "ari_std": 0.1096,
+      "ari_min": 0.6,
+      "ari_max": 0.939
+    },
+    {
+      "pipeline": "PCA-15 + Agglomerative",
+      "bootstrap_runs": 20,
+      "ari_mean": 0.4849,
+      "ari_std": 0.0597,
+      "ari_min": 0.417,
+      "ari_max": 0.6339
+    },
+    {
+      "pipeline": "UMAP-15 + KMeans",
+      "bootstrap_runs": 20,
+      "ari_mean": 0.6718,
+      "ari_std": 0.0536,
+      "ari_min": 0.5358,
+      "ari_max": 0.7381
+    },
+    {
+      "pipeline": "UMAP-15 + Agglomerative",
+      "bootstrap_runs": 20,
+      "ari_mean": 0.6174,
+      "ari_std": 0.0452,
+      "ari_min": 0.5243,
+      "ari_max": 0.6961
+    }
+  ],
+  "null_trap": [
+    {
+      "dataset": "Real Multilingual Embeddings",
+      "pca15_cos_sil_mean": 0.307,
+      "pca15_cos_sil_std": 0.003,
+      "umap2d_sil_mean": 0.447,
+      "umap2d_sil_std": 0.0039,
+      "subsample_ari_mean": 0.7881,
+      "subsample_ari_std": 0.1422
+    },
+    {
+      "dataset": "Null 1: Feature-Permuted",
+      "pca15_cos_sil_mean": 0.095,
+      "pca15_cos_sil_std": 0.001,
+      "umap2d_sil_mean": 0.3525,
+      "umap2d_sil_std": 0.0012,
+      "subsample_ari_mean": 0.3616,
+      "subsample_ari_std": 0.08
+    },
+    {
+      "dataset": "Null 2: Spherical Gaussian Noise",
+      "pca15_cos_sil_mean": 0.0826,
+      "pca15_cos_sil_std": 0.0009,
+      "umap2d_sil_mean": 0.353,
+      "umap2d_sil_std": 0.0024,
+      "subsample_ari_mean": 0.1179,
+      "subsample_ari_std": 0.0145
+    }
+  ],
+  "elapsed_seconds": 339.04
+}
