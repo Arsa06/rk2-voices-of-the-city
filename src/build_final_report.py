@@ -800,9 +800,31 @@ def build_report(out_path: Path = REPORT_PDF_PATH) -> Path:
     story.append(PageBreak())
 
     # =========================================================================
-    # PAGE 6: THESIS SYNTHESIS, LIMITATIONS, DELIVERABLES & AI DISCLOSURE
+    # PAGE 6: CONCLUSION, THESIS VERDICT, LIMITATIONS & REPRODUCIBILITY
     # =========================================================================
-    story.append(_section_banner("6. Thesis Verdict, Threats to Validity, Deliverables & AI Disclosure", st))
+    story.append(_section_banner("6. Conclusion, Thesis Verdict, Limitations & Reproducibility", st))
+    story.append(Spacer(1, 4))
+
+    story.append(
+        _callout_box(
+            f"<b>Conclusion:</b> Our experiments confirm the project thesis—<i>\"{s1['thesis']}\"</i>—with actionable engineering nuance. "
+            f"At coarse granularity (<i>k</i>=2), raw 384D MiniLM embeddings group citizen messages by language rather than topic "
+            f"(NMI-lang={u2_nmi_lang:.4f} vs. NMI-topic={u2_nmi_topic:.4f}), and at <i>k</i>=7 isolate Kazakh into a <b>99.0% language island</b> (n={kk_raw_island['size']}). "
+            f"That geometric bias propagates through synthetic augmentation (<code>Beta-cVAE</code> over-samples Kazakh at <b>{lang_cov_vae['kk']}%</b>) "
+            f"into production triage, where unmitigated <code>v0.9</code> misses nearly half of urgent Kazakh complaints "
+            f"(<code>Urgent TPR = {pl_raw['kk']['urgent_tpr']:.4f}</code> vs. <code>{pl_raw['en']['urgent_tpr']:.4f}</code>). "
+            f"Simply dropping language columns fails because proxy features recover script and language up to <b>{px_ascii['test_accuracy']*100:.0f}%</b> accuracy. "
+            f"Safe deployment instead requires: (1) <b>language centering + minority reweighing (w_kk={meta3['best_wkk']:.1f})</b>, boosting Kazakh urgent recall to "
+            f"<b>{pl_mit['kk']['urgent_tpr']:.4f}</b> and cutting <code>Urgent ΔEOdds</code> ({f_raw['delta_eodds_urgent']['estimate']:.4f} → <b>{f_mit['delta_eodds_urgent']['estimate']:.4f}</b>) "
+            f"at <code>{f_mit['overall_macro_f1']['estimate']-f_raw['overall_macro_f1']['estimate']:+.4f}</code> overall Macro-F1 cost; (2) <b>frozen offline artifacts</b> with CI gates; "
+            f"(3) <b>PSI/KS drift alerts</b> separating slang shifts from Concept Drift (mean confidence drop → {d_b['mean_confidence']:.4f}) plus &lt;15s <code>v0</code> rollback; "
+            f"and (4) mandatory <b>Human-in-the-Loop</b> escalation via our 1-page Model Card—especially for short Kazakh texts (<code>&lt;=17w, Macro-F1 = {kk_s_mit['macro_f1']:.4f}</code>).",
+            st,
+            bg=BG_TEAL,
+            accent=TEAL,
+            pad=(5.0, 5.0),
+        )
+    )
     story.append(Spacer(1, 5))
 
     thesis_rows = [
@@ -836,7 +858,7 @@ def build_report(out_path: Path = REPORT_PDF_PATH) -> Path:
             vpad=3.2,
         )
     )
-    story.append(Spacer(1, 7))
+    story.append(Spacer(1, 4))
 
     story.append(Paragraph("Limitations & Threats to Validity", st["subsec"]))
     lims = (
@@ -846,7 +868,7 @@ def build_report(out_path: Path = REPORT_PDF_PATH) -> Path:
         "4. <b>Synthetic Drift & Container Execution Scope:</b> Stage 4 drifts use controlled perturbations; locally, Docker CLI 29.4.3 is installed while Docker Desktop daemon was offline during dev, so live container builds & smoke requests rely on the automated GitHub Actions <code>build</code> job."
     )
     story.append(Paragraph(lims, st["body_left"]))
-    story.append(Spacer(1, 6))
+    story.append(Spacer(1, 4))
 
     story.append(Paragraph("Reproducibility & Deliverable Verification Map", st["subsec"]))
     repro_rows = [
@@ -862,10 +884,10 @@ def build_report(out_path: Path = REPORT_PDF_PATH) -> Path:
             repro_rows,
             [125, 190, USABLE_W - 315],
             st,
-            vpad=3.0,
+            vpad=2.6,
         )
     )
-    story.append(Spacer(1, 7))
+    story.append(Spacer(1, 5))
 
     story.append(
         _callout_box(
@@ -875,7 +897,7 @@ def build_report(out_path: Path = REPORT_PDF_PATH) -> Path:
             st,
             bg=BG_LIGHT,
             accent=TEAL,
-            pad=(6.0, 6.0),
+            pad=(4.5, 4.5),
         )
     )
     story.append(PageBreak())

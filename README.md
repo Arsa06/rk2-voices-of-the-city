@@ -177,5 +177,12 @@ Rollback is designed for sub-minute recovery at two independent layers:
 
 ---
 
+## Conclusion
+Our experiments confirm the thesis—*"In multilingual text, clusters capture language before meaning"*—with important operational nuance. At coarse granularity ($k=2$), raw 384D MiniLM embeddings group messages by language rather than topic (`NMI_lang = 0.2837` vs. `NMI_topic = 0.0036`), and at $k=7$ isolate Kazakh into a **99.0% language island** (`n=575`). That geometric anisotropy propagates into generative synthesis (`Beta-cVAE` over-samples Kazakh at **39.24%**) and production triage, where unmitigated `v0.9` drops Kazakh urgent (`health` + `politics`) recall to **`0.5600`** vs. **`0.8400`** across English, Russian, and German.
+
+Simply removing `lang_code` fails because proxies (`non_ascii_ratio`, length, `384D` geometry) reconstruct language with up to **100%** accuracy. Safe deployment instead requires four combined controls: (1) **language centering + minority reweighing (`w_kk = 4.0`)**, lifting Kazakh `Urgent TPR` to **`0.7200`** and cutting `Urgent ΔEOdds` (`0.2800 -> 0.0800`) at a `-0.0084` overall `Macro-F1` trade-off; (2) **frozen offline model artifacts** backed by `pytest` + Docker CI gates (preventing Microsoft Tay–style feedback poisoning); (3) **multi-feature PSI/KS drift alerts** with `<15s` `MODEL_VERSION=v0` rollback; and (4) mandatory **Human-in-the-Loop** escalation documented in [`docs/MODEL_CARD.pdf`](docs/MODEL_CARD.pdf)—especially for short Kazakh inputs (`<=17w`, `Macro-F1 = 0.5221`).
+
+---
+
 ## AI Tools Disclosure
 Following course policy (§5), generative AI coding assistance was used for code structuring, visualization boilerplate, and documentation drafting. Every experiment, statistical check, and claim reported above was independently executed, audited, and verified against reproducible repository scripts.
