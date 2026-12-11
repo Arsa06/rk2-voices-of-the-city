@@ -1,0 +1,6 @@
+regime,accuracy_mean,accuracy_std,macro_f1_mean,macro_f1_std,delta_f1_vs_trtr,trtr_boot_ci95
+TRTR (Real Train Only),0.7626,0.0,0.7551,0.0,0.0,"[0.7189, 0.7935]"
+TSTR (Beta-cVAE Only),0.7354,0.0182,0.7279,0.0191,-0.0272,
+TSTR (cWGAN-GP Only),0.7707,0.0105,0.7594,0.0105,0.0042,
+TR+S (Real + 50% Beta-cVAE),0.7596,0.0061,0.7528,0.0057,-0.0023,
+TR+S (Real + 50% cWGAN-GP),0.7702,0.0097,0.7626,0.0104,0.0075,

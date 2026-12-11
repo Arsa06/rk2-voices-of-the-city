@@ -1,0 +1,4 @@
+source,n_query,dcr_train_full_median_mean,dcr_train_full_median_std,dcr_train_full_p05_mean,dcr_train_full_p05_std,dcr_train_full_min_mean,dcr_train_full_min_std,dcr_train396_median_mean,dcr_train396_median_std,dcr_test396_median_mean,dcr_test396_median_std,holdout_train_closer_pct_mean,holdout_train_closer_pct_std,nndr_median_mean,nndr_median_std
+Real Val (Baseline),396,0.4056,0.0,0.0158,0.0,0.0054,0.0,0.5029,0.0,0.5381,0.0,57.83,0.0,0.9642,0.0
+Beta-cVAE,1000,0.3492,0.0033,0.0279,0.005,0.0056,0.0002,0.4078,0.0059,0.4915,0.0032,75.36,0.67,0.9568,0.0028
+cWGAN-GP,1000,0.581,0.0061,0.0573,0.006,0.023,0.0044,0.6124,0.0059,0.6426,0.0071,69.64,1.81,0.9813,0.0011

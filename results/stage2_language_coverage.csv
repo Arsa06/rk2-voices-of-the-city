@@ -1,0 +1,13 @@
+model,lang_code,share_pct_mean,share_pct_std
+Real Val vs Real Test (Baseline),en,29.29,0.0
+Real Val vs Real Test (Baseline),ru,23.99,0.0
+Real Val vs Real Test (Baseline),kk,22.73,0.0
+Real Val vs Real Test (Baseline),de,23.99,0.0
+Beta-cVAE (Best Beta),en,8.79,3.57
+Beta-cVAE (Best Beta),ru,24.85,2.67
+Beta-cVAE (Best Beta),kk,39.24,3.91
+Beta-cVAE (Best Beta),de,27.12,3.43
+cWGAN-GP,en,27.27,4.85
+cWGAN-GP,ru,25.71,6.24
+cWGAN-GP,kk,26.62,3.12
+cWGAN-GP,de,20.4,4.46

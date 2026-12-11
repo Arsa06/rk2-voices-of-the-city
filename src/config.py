@@ -36,6 +36,7 @@ DATASET_CSV: Path = DATA_PROC / "voices_dataset.csv"
 EMBEDDINGS_NPY: Path = DATA_PROC / "embeddings.npy"
 DATA_PROFILE_JSON: Path = RES_DIR / "data_profile.json"
 STAGE1_METRICS_JSON: Path = RES_DIR / "stage1_metrics.json"
+STAGE2_METRICS_JSON: Path = RES_DIR / "stage2_metrics.json"
 
 # ---------------------------------------------------------------------------
 # Reproducibility & Domain Configuration

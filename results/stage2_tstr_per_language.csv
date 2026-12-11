@@ -1,0 +1,21 @@
+regime,lang_code,macro_f1_mean,macro_f1_std
+TRTR (Real Train Only),en,0.8167,0.0
+TRTR (Real Train Only),ru,0.799,0.0
+TRTR (Real Train Only),kk,0.6158,0.0
+TRTR (Real Train Only),de,0.7805,0.0
+TSTR (Beta-cVAE Only),en,0.7385,0.0294
+TSTR (Beta-cVAE Only),ru,0.7911,0.0274
+TSTR (Beta-cVAE Only),kk,0.606,0.0151
+TSTR (Beta-cVAE Only),de,0.7681,0.0231
+TSTR (cWGAN-GP Only),en,0.7857,0.0122
+TSTR (cWGAN-GP Only),ru,0.8174,0.0186
+TSTR (cWGAN-GP Only),kk,0.6337,0.0332
+TSTR (cWGAN-GP Only),de,0.7961,0.0094
+TR+S (Real + 50% Beta-cVAE),en,0.788,0.0181
+TR+S (Real + 50% Beta-cVAE),ru,0.7986,0.0239
+TR+S (Real + 50% Beta-cVAE),kk,0.643,0.0207
+TR+S (Real + 50% Beta-cVAE),de,0.7762,0.0164
+TR+S (Real + 50% cWGAN-GP),en,0.8054,0.0187
+TR+S (Real + 50% cWGAN-GP),ru,0.8206,0.0155
+TR+S (Real + 50% cWGAN-GP),kk,0.6339,0.0093
+TR+S (Real + 50% cWGAN-GP),de,0.7861,0.0179

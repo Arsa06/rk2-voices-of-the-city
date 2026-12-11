@@ -1,0 +1,29 @@
+generator,conditioned_topic,match_rank,cosine_sim,retrieved_split,retrieved_lang,retrieved_topic,topic_match,retrieved_text
+Beta-cVAE,entertainment,1,0.4854,train,kk,entertainment,True,Станцияның веб-сайтында бұл шоу «жаңа және кейіпсіз оғаш түрі бар дәстүрлі радио театры» деп сипатталады.
+Beta-cVAE,entertainment,2,0.4491,val,kk,sports,False,Барселонаның «Жүгіру турлары» мен Копенгагендегі «Жүгіру турлары» негізінде оларға Прагадағы «Жүгіру турлары» және т.б. қосылды.
+Beta-cVAE,geography,1,0.5953,train,ru,geography,True,"Ледники не имеют постоянной формы, так как стекают по склонам. Это приводит к трещинам и расселинам, которые могут быть спрятаны п"
+Beta-cVAE,geography,2,0.5592,train,de,geography,True,"Die Gletscher sind nicht stabil, sondern fließen den Berg hinunter. Dadurch entstehen Risse und Spalten, die durch Schneebrücken v"
+Beta-cVAE,health,1,0.6215,train,ru,health,True,Первоначально он был госпитализирован в госпитале Джеймса Педжета в Грейт-Ярмуте.
+Beta-cVAE,health,2,0.569,train,kk,health,True,Алдымен ол Грейт-Ярмуттегі Джеймс Пейджет ауруханасына түсті.
+Beta-cVAE,politics,1,0.5991,train,de,politics,True,Deutschland verlieh der Attacke den Decknamen „Unternehmen Seelöwe“. Der Großteil der schweren Waffen und Vorräte der britischen A
+Beta-cVAE,politics,2,0.5876,train,kk,politics,True,Германия шабуылды «Бозғы операциясы» деген кодпен атады. Британдық әскердің ауыр қару-жарақтары мен жабдықтарының көп бөлігі Дунки
+Beta-cVAE,science/technology,1,0.9842,train,kk,science/technology,True,"Дронды әуежайдың жанында немесе адамдар тобының үстінен ұшыру әрқашан дерлік жаман идея болып табылады, тіпті аумағыңызда бұл заңд"
+Beta-cVAE,science/technology,2,0.9842,train,kk,entertainment,False,"Сіз ішу мәдениеті әртүрлі қалада тұрсаңыз, өзіңіз жиі бармайтын төңіректегі барларға немесе пабтарға барыңыз."
+Beta-cVAE,sports,1,0.6545,train,kk,sports,True,Италияның ұлттық футбол командасы Германияның ұлттық командасымен бірге дүние жүзіндегі екінші ең табысты команда болып табылады ж
+Beta-cVAE,sports,2,0.594,train,ru,sports,True,"Итальянская сборная по футболу, наряду с немецкой, является второй самой успешной командой в мире и в 2006 году выиграла Кубок мир"
+Beta-cVAE,travel,1,0.856,test,kk,science/technology,False,"Ғарыштағы жерсерік қоңырауды қабылдайды, содан кейін бірден дерлік кері төмен қарай шағылыстырады."
+Beta-cVAE,travel,2,0.8554,val,kk,health,False,Осы нақты улы затқа арналған алғашқы көмек нұсқауларының затбелгісін тексеріңіз.
+cWGAN-GP,entertainment,1,0.3947,train,ru,sports,False,"Лыжный туризмЭто занятие также называют бэккантри, скитуро или хайкингом на лыжах."
+cWGAN-GP,entertainment,2,0.3708,train,kk,travel,False,Бүкіл әлем бойынша 200-ге жуық экскурсиялық сапарларды ұйымдастыратын ұйымдар бар. Олардың көпшілігі дербес қызмет атқарады.
+cWGAN-GP,geography,1,0.4134,train,ru,travel,False,"Территория Гонконга была названа в честь острова Гонконг, места, которое многие туристы считают главным объектом  своего внимания."
+cWGAN-GP,geography,2,0.4031,train,en,travel,False,Hong Kong Island gives the territory of Hong Kong its name and is the place that many tourists regard as the main focus.
+cWGAN-GP,health,1,0.8201,train,kk,health,True,"Бұл осы елде болған аурудың тарауының ең жаман жағдайы деп мәлімдеді Mangola медициналық қайырымдылық қоры, Medecines Sans Frontie"
+cWGAN-GP,health,2,0.8194,val,kk,politics,False,Мау қозғалысы ұйымдастырған тәуелсіздік үшін күрес кезінде қаладағы бейбіт жиналыс нәтижесінде жоғары дәрежелі көсем Тупуа Тамасес
+cWGAN-GP,politics,1,0.4088,train,de,politics,True,"Die Artikel erforderten die einstimmige Zustimmung aller Staaten, bevor sie geändert werden konnten, und die Staaten nahmen die Ze"
+cWGAN-GP,politics,2,0.4063,train,kk,politics,True,Бұл сайлаудың екінші турынан бас тарту конституцияға қайшы болады деген бұрынғы есептерге қарама-қайшы.
+cWGAN-GP,science/technology,1,0.4539,train,kk,science/technology,True,Су молекулалары су бетінде көрінбейтін қабық жасайды. Ол ине сияқты нәрселерге су бетінде қалқып тұруға мүмкіндік береді.
+cWGAN-GP,science/technology,2,0.4336,train,kk,sports,False,Бұл ойын шөпте ойналады және саңылау айналасындағы шөп қысқарақ орылады және «жасыл» деп аталады.
+cWGAN-GP,sports,1,0.9207,test,kk,science/technology,False,Жүйке жүйесі қан ағынының кедергісіз жалғасуын қамтамасыз ету үшін бүкіл денеде жүйке импульстарын жіберу арқылы гомеостазды сақта
+cWGAN-GP,sports,2,0.92,train,kk,health,False,"Үлкен жарақаттар туралы хабарланбады, бірақ жарылыс уақытында оқиға орнында болған кемінде бас адам шок белгілерінен емделді."
+cWGAN-GP,travel,1,0.4484,train,ru,travel,True,"Кемпинг в машине возможен, если у вас есть большой минивэн, внедорожник, седан или универсал с откидывающимися сиденьями."
+cWGAN-GP,travel,2,0.442,train,ru,travel,True,"Словом, использование личного автомобиля это прекрасный способ совершать поездки, что само по себе редко является причиной ночёвок"
