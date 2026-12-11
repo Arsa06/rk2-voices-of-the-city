@@ -88,3 +88,17 @@ stages:
     metrics:
       - results/stage4_metrics.json:
           cache: false
+
+  stage5_report:
+    cmd: python -m src.build_final_report
+    deps:
+      - results/data_profile.json
+      - results/stage1_metrics.json
+      - results/stage2_metrics.json
+      - results/stage3_metrics.json
+      - results/stage4_metrics.json
+      - docs/STAGE5_CASE_STUDY_TAY.md
+      - docs/STAGE5_ESSAY_2030.md
+      - src/build_final_report.py
+    outs:
+      - reports/Voices_of_the_City_RK2_Report.pdf

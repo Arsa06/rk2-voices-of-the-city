@@ -25,3 +25,4 @@ nbconvert==7.17.2
 mlflow-skinny==3.18.1
 joblib>=1.4.0
 pypdf>=4.0.0
+reportlab>=4.0.0

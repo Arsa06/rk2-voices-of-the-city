@@ -18,11 +18,11 @@ A municipal citizen hotline receives messages across multiple languages and scri
 - **Stage 2 (Week 2 — Completed):** Topic-conditioned Beta-VAE (+ beta sweep), cWGAN-GP, mode-collapse tests, TSTR/TR+S evaluation, latent interpolations, and nearest-neighbour privacy audit ([`notebooks/02_stage2_generative.ipynb`](notebooks/02_stage2_generative.ipynb)).
 - **Stage 3 (Week 2 — Completed):** Multilingual fairness evaluation (with 1,000-bootstrap 95% CIs), intersectional & proxy bias audit, mitigation trade-off curves, and 1-page Model Card ([`notebooks/03_stage3_ethics_bias.ipynb`](notebooks/03_stage3_ethics_bias.ipynb), [`docs/MODEL_CARD.pdf`](docs/MODEL_CARD.pdf)).
 - **Stage 4 (Week 3 — Completed):** FastAPI routing microservice (`/health`, `/model-info`, `/predict`), Pydantic v2 validation, lean Docker image, 10 `pytest` tests, GitHub Actions CI (`lint`, `test`, `build`), MLflow & DVC pipeline, PSI/KS drift simulation, and production rollback plan ([`notebooks/04_stage4_mlops_drift.ipynb`](notebooks/04_stage4_mlops_drift.ipynb)).
-- **Stage 5 (Week 3 — Upcoming):** Case study (*Microsoft Tay*) and *My Project in 2030* essay.
+- **Stage 5 (Week 3 — Completed):** Case study (*Microsoft Tay*, 2016), *My Project in 2030* essay, reproducible 8-page PDF report, and 2-minute defence demo ([`docs/STAGE5_CASE_STUDY_TAY.md`](docs/STAGE5_CASE_STUDY_TAY.md), [`docs/STAGE5_ESSAY_2030.md`](docs/STAGE5_ESSAY_2030.md), [`reports/Voices_of_the_City_RK2_Report.pdf`](reports/Voices_of_the_City_RK2_Report.pdf), [`scripts/run_demo.py`](scripts/run_demo.py)).
 
 ---
 
-## Quickstart (Reproducing Stages 0–4)
+## Quickstart (Reproducing Stages 0–5)
 ```bash
 pip install -r requirements.txt
 python -m src.data_prep
@@ -31,12 +31,14 @@ python -m src.stage2_generative
 python -m src.stage3_ethics_bias
 python -m src.router_model
 python -m src.stage4_mlops
+python -m src.build_final_report
 
-# Serve the FastAPI router locally (default MODEL_VERSION=v1)
+# Run 2-minute defence walkthrough demo (or hit live http://127.0.0.1:8000/docs via Swagger UI)
+python scripts/run_demo.py
 uvicorn src.api:app --host 0.0.0.0 --port 8000
 
 # Run lint & automated pytest suite (matches GitHub Actions CI)
-ruff check --select I,UP,F,E --ignore E501 src/ tests/
+ruff check --select I,UP,F,E --ignore E501 src/ tests/ scripts/
 pytest -v tests/
 
 # Build and run the lean API container (installs requirements-api.txt only)
@@ -163,6 +165,15 @@ Rollback is designed for sub-minute recovery at two independent layers:
 - MLOps Config & CI: [`Dockerfile`](Dockerfile), [`.dockerignore`](.dockerignore), [`requirements-api.txt`](requirements-api.txt), [`params.yaml`](params.yaml), [`dvc.yaml`](dvc.yaml), [`.github/workflows/ci.yml`](.github/workflows/ci.yml)
 - Model Bundles: [`models/router_v0_baseline.joblib`](models/router_v0_baseline.joblib), [`models/router_v1.joblib`](models/router_v1.joblib)
 - Figures & Metrics: [`figures/stage4_drift_psi_ks.png`](figures/stage4_drift_psi_ks.png), [`figures/stage4_confidence_and_latency.png`](figures/stage4_confidence_and_latency.png), [`results/stage4_metrics.json`](results/stage4_metrics.json), [`results/stage4_drift_metrics.csv`](results/stage4_drift_metrics.csv), [`results/stage4_mlflow_runs.csv`](results/stage4_mlflow_runs.csv)
+
+---
+
+## Stage 5 & Deliverables Checklist (§3)
+- **GitHub Repository:** Executed notebooks `01..04`, reproducible Python pipeline (`src/`), 10 `pytest` tests (`tests/`), `Dockerfile`, lean `requirements-api.txt` + full `requirements.txt`, GitHub Actions CI (`.github/workflows/ci.yml`), and production rollback instructions above.
+- **Final Report (8 pages exact, within 6–8 page rubric):** [`reports/Voices_of_the_City_RK2_Report.pdf`](reports/Voices_of_the_City_RK2_Report.pdf) generated deterministically by [`src/build_final_report.py`](src/build_final_report.py) directly from `results/` JSON/CSV artifacts and `figures/` plots.
+- **1-Page Model Card:** [`docs/MODEL_CARD.md`](docs/MODEL_CARD.md) and [`docs/MODEL_CARD.pdf`](docs/MODEL_CARD.pdf).
+- **Stage 5 Capstone Case Study & Essay:** [`docs/STAGE5_CASE_STUDY_TAY.md`](docs/STAGE5_CASE_STUDY_TAY.md) (*Microsoft Tay*, 2016 tied to Stages 1–4 safeguards) and [`docs/STAGE5_ESSAY_2030.md`](docs/STAGE5_ESSAY_2030.md) (*My Project in 2030*: Foundation Models, Regulation, Edge AI, Explainability).
+- **2-Minute Live Demo:** Run [`scripts/run_demo.py`](scripts/run_demo.py) in-process (`python scripts/run_demo.py`) or against a live server (`uvicorn src.api:app --port 8000`, interactive Swagger UI at `http://127.0.0.1:8000/docs` + `python scripts/run_demo.py --url http://127.0.0.1:8000`).
 
 ---
 
