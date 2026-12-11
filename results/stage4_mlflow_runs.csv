@@ -1,0 +1,7 @@
+status,metrics.max_psi,metrics.psi_pc1,metrics.max_ks_stat,metrics.psi_lang_mix,metrics.accuracy,metrics.mean_confidence,metrics.psi_confidence,metrics.artifact_size_mb,metrics.test_accuracy,params.n_samples,params.scenario,params.alert_status,params.stage_tag,params.centering_alpha,params.model_version,tags.mlflow.runName
+FINISHED,0.8757,0.8426,0.4053,0.8757,0.755,0.728,0.2704,,,200,Drift C: Kazakh Surge 70% (Demographic),ALERT,,,,drift_drift_c
+FINISHED,9.6522,1.9511,0.4691,0.0,,0.6022,4.0191,,,160,Drift B: Emerging Novel Topic (Concept),ALERT,,,,drift_drift_b
+FINISHED,0.398,0.398,0.2273,0.0,0.7652,0.7626,0.1207,,,396,Drift A: Slang & Code-Switch (Covariate),ALERT,,,,drift_drift_a
+FINISHED,0.1076,0.0301,0.1338,0.0,0.7551,0.7696,0.1076,,,396,Clean In-Distribution (Test),MONITOR,,,,drift_clean_in-distribution_(test)
+FINISHED,,,,,,,,1.05,0.7551,,,,production,1.0,v1.0-fair-mitigated,router_v1_fair_mitigated
+FINISHED,,,,,,,,1.05,0.7626,,,,baseline,0.0,v0.9-raw-baseline,router_v0_baseline

@@ -17,20 +17,36 @@ A municipal citizen hotline receives messages across multiple languages and scri
 - **Stage 1 (Week 1 — Completed):** Unsupervised clustering, PCA vs. UMAP comparison, 20-bootstrap ARI stability, language-centering ablation, and null-model trap experiment ([`notebooks/01_stage1_unsupervised.ipynb`](notebooks/01_stage1_unsupervised.ipynb)).
 - **Stage 2 (Week 2 — Completed):** Topic-conditioned Beta-VAE (+ beta sweep), cWGAN-GP, mode-collapse tests, TSTR/TR+S evaluation, latent interpolations, and nearest-neighbour privacy audit ([`notebooks/02_stage2_generative.ipynb`](notebooks/02_stage2_generative.ipynb)).
 - **Stage 3 (Week 2 — Completed):** Multilingual fairness evaluation (with 1,000-bootstrap 95% CIs), intersectional & proxy bias audit, mitigation trade-off curves, and 1-page Model Card ([`notebooks/03_stage3_ethics_bias.ipynb`](notebooks/03_stage3_ethics_bias.ipynb), [`docs/MODEL_CARD.pdf`](docs/MODEL_CARD.pdf)).
-- **Stage 4 (Week 3 — Upcoming):** FastAPI routing API (`/predict`, `/health`), Docker container, `pytest` suite, GitHub Actions CI, drift monitoring (PSI + KS), and rollback plan.
+- **Stage 4 (Week 3 — Completed):** FastAPI routing microservice (`/health`, `/model-info`, `/predict`), Pydantic v2 validation, lean Docker image, 10 `pytest` tests, GitHub Actions CI (`lint`, `test`, `build`), MLflow & DVC pipeline, PSI/KS drift simulation, and production rollback plan ([`notebooks/04_stage4_mlops_drift.ipynb`](notebooks/04_stage4_mlops_drift.ipynb)).
 - **Stage 5 (Week 3 — Upcoming):** Case study (*Microsoft Tay*) and *My Project in 2030* essay.
 
 ---
 
-## Quickstart (Reproducing Stages 0–3)
+## Quickstart (Reproducing Stages 0–4)
 ```bash
 pip install -r requirements.txt
 python -m src.data_prep
 python -m src.stage1_unsupervised
 python -m src.stage2_generative
 python -m src.stage3_ethics_bias
+python -m src.router_model
+python -m src.stage4_mlops
+
+# Serve the FastAPI router locally (default MODEL_VERSION=v1)
+uvicorn src.api:app --host 0.0.0.0 --port 8000
+
+# Run lint & automated pytest suite (matches GitHub Actions CI)
+ruff check --select I,UP,F,E --ignore E501 src/ tests/
+pytest -v tests/
+
+# Build and run the lean API container (installs requirements-api.txt only)
+docker build -t voices-router:local .
+docker run -d --name voices-api -p 8000:8000 voices-router:local
+
+# Or reproduce the full DVC DAG (params.yaml -> dvc.yaml)
+dvc repro
 ```
-Or inspect the executed notebooks interactively: [`notebooks/01_stage1_unsupervised.ipynb`](notebooks/01_stage1_unsupervised.ipynb), [`notebooks/02_stage2_generative.ipynb`](notebooks/02_stage2_generative.ipynb), and [`notebooks/03_stage3_ethics_bias.ipynb`](notebooks/03_stage3_ethics_bias.ipynb).
+Or inspect the executed notebooks interactively: [`notebooks/01_stage1_unsupervised.ipynb`](notebooks/01_stage1_unsupervised.ipynb), [`notebooks/02_stage2_generative.ipynb`](notebooks/02_stage2_generative.ipynb), [`notebooks/03_stage3_ethics_bias.ipynb`](notebooks/03_stage3_ethics_bias.ipynb), and [`notebooks/04_stage4_mlops_drift.ipynb`](notebooks/04_stage4_mlops_drift.ipynb).
 
 ---
 
@@ -97,6 +113,56 @@ All Stage 3 audits run on the strictly disjoint held-out test split (`N=396`, 1,
 - Model Card (1 page): [`docs/MODEL_CARD.md`](docs/MODEL_CARD.md), [`docs/MODEL_CARD.pdf`](docs/MODEL_CARD.pdf)
 - Figures: [`figures/stage3_fairness_by_language.png`](figures/stage3_fairness_by_language.png), [`figures/stage3_intersectional_heatmap.png`](figures/stage3_intersectional_heatmap.png), [`figures/stage3_proxy_leakage.png`](figures/stage3_proxy_leakage.png), [`figures/stage3_mitigation_tradeoff.png`](figures/stage3_mitigation_tradeoff.png)
 - Tables: [`results/stage3_metrics.json`](results/stage3_metrics.json), [`results/stage3_fairness_summary.csv`](results/stage3_fairness_summary.csv), [`results/stage3_fairness_by_language.csv`](results/stage3_fairness_by_language.csv), [`results/stage3_stage1_vs_stage3.csv`](results/stage3_stage1_vs_stage3.csv), [`results/stage3_intersectional_subgroups.csv`](results/stage3_intersectional_subgroups.csv), [`results/stage3_proxy_audit.csv`](results/stage3_proxy_audit.csv), [`results/stage3_mitigation_sweep.csv`](results/stage3_mitigation_sweep.csv), [`results/stage3_threshold_sweep.csv`](results/stage3_threshold_sweep.csv)
+
+---
+
+## Stage 4 Key Results (MLOps, Serving API, Drift Monitoring & Rollback Plan)
+All Stage 4 artifacts are reproducible via [`src/router_model.py`](src/router_model.py), [`src/api.py`](src/api.py), [`src/stage4_mlops.py`](src/stage4_mlops.py), and [`notebooks/04_stage4_mlops_drift.ipynb`](notebooks/04_stage4_mlops_drift.ipynb).
+
+1. **FastAPI Service, Validation & Serving Footprint:**
+   - Exposes `GET /health`, `GET /model-info`, and `POST /predict` (accepting either `text` [3–2,000 non-whitespace chars] or a finite 384D MiniLM `embedding`, plus optional `lang_hint` in `{en, ru, kk, de}`), returning predicted topic, full probability distribution, `urgent` (`health`/`politics`) vs. `standard` queue routing, detected script, mandatory human-in-the-loop disclaimer, and request latency.
+   - Lean serving container ([`Dockerfile`](Dockerfile), non-root `appuser`, [`requirements-api.txt`](requirements-api.txt)) excludes PyTorch/Transformers/Matplotlib/MLflow and packages two self-contained `.joblib` artifacts (`~1.001 MiB` / `1.05 MB` each):
+     - `v0` (`router_v0_baseline.joblib`, `v0.9-raw-baseline`): `test_accuracy = 0.7626` (`centering_alpha = 0.0`).
+     - `v1` (`router_v1.joblib`, `v1.0-fair-mitigated`, default): `test_accuracy = 0.7551` (`centering_alpha = 1.0`, `w_kk = 4.0`).
+   - Live FastAPI `TestClient` benchmark (`N=100` `/predict` calls): **`p50 = 13.44 ms`**, **`p95 = 18.88 ms`**, **`p99 = 25.50 ms`**, **`mean = 14.15 ms`**.
+2. **Automated Testing & CI/CD Pipeline ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)):**
+   - **Checks run automatically:** `lint` (`ruff check --select I,UP,F,E --ignore E501 src/ tests/`), `test` (`pytest -v tests/` — all 10 unit/integration tests pass locally), and `build` (`docker build` + live container `/health` & multilingual `/predict` smoke requests). *(Note: Docker Desktop daemon was not running locally during development, so container execution is verified via the GitHub Actions `build` job.)*
+   - **What CI intentionally misses (defense boundary):** CI does *not* rerun GPU/encoder extraction (`stage0`), stochastic generative training (`stage2`), fairness CI gates (`stage3`), load/stress benchmarking, or live concept-drift evaluation — those remain tracked via [`dvc.yaml`](dvc.yaml) / [`params.yaml`](params.yaml) and MLflow (`6` tracked runs summarized in [`results/stage4_mlflow_runs.csv`](results/stage4_mlflow_runs.csv)).
+3. **Production Drift Detection (PSI & Two-Sample KS with Bonferroni Correction):**
+   - Reference window: `val` split (`N=396`); thresholds in [`params.yaml`](params.yaml): `PSI < 0.10` (`OK`), `0.10 <= PSI < 0.25` (`MONITOR`), `PSI >= 0.25` (`ALERT`). Monitored signals span 6 dimensions (`pc1`, `pc2`, `non_ascii`, `word_count`, `confidence`, `lang_mix`):
+     - **Clean In-Distribution (`test`, `N=396`):** `accuracy = 0.7551`, `mean_confidence = 0.7696`, `max_psi = 0.1076` (`MONITOR`, driven purely by `psi_confidence = 0.1076`; all feature PSIs `<= 0.0785`), `max_ks_stat = 0.1338` (`ks_bonferroni_p = 0.009845`).
+     - **Drift A — Slang & Code-Switch (Covariate Shift, `N=396`):** `accuracy = 0.7652`, `mean_confidence = 0.7626`, **`max_psi = 0.3980`** (`psi_pc1 = 0.3980`, `ALERT`), `max_ks_stat = 0.2273` (`p = 1.347e-08`).
+     - **Drift B — Emerging Novel Topic (Concept / OOD Drift, `N=160`):** mean confidence collapses from `0.7696` to **`0.6022`** (mean normalized entropy rises from `0.3415` to **`0.5559`**), **`max_psi = 9.6522`** (`psi_confidence = 4.0191`, `ALERT`), `max_ks_stat = 0.4691` (`p = 1.722e-22`).
+     - **Drift C — Kazakh Surge 70% (Demographic Shift, `N=200`):** `accuracy = 0.7550`, `mean_confidence = 0.7280`, **`max_psi = 0.8757`** (`psi_lang_mix = 0.8757`, `psi_pc1 = 0.8426`, `ALERT`), `max_ks_stat = 0.4053` (`p = 2.496e-19`).
+
+### Production Rollback Plan
+Rollback is designed for sub-minute recovery at two independent layers:
+
+1. **Instant Environment Switch (Zero Image Rebuild — < 15s):**
+   Both `router_v1.joblib` (`v1.0-fair-mitigated`) and `router_v0_baseline.joblib` (`v0.9-raw-baseline`) are baked inside the container and resolved dynamically via `MODEL_VERSION` in [`src/api.py`](src/api.py):
+   ```bash
+   # Roll back live routing from mitigated v1 to raw baseline v0 immediately
+   docker rm -f voices-api
+   docker run -d --name voices-api -e MODEL_VERSION=v0 -p 8000:8000 voices-router:local
+   curl -sf http://127.0.0.1:8000/health   # confirm "model_version": "v0.9-raw-baseline"
+   ```
+   *(Caveat: rolling back from `v1` to `v0` trades away Stage 3 Kazakh fairness mitigation — Kazakh `Urgent TPR` drops back toward `0.5600` — so human reviewers must monitor the `kk` urgent queue while `v0` is active.)*
+2. **Immutable Artifact & Code Rollback (Git / Container Tag Pin):**
+   Revert to the last known-good commit tag or container digest and rebuild cleanly via CI:
+   ```bash
+   git revert --no-commit HEAD
+   git commit -m "Rollback router service to previous verified release"
+   git push origin main
+   ```
+   **Escalation Triggers Requiring Human Triage Hold:**
+   - Any `ALERT` where `max_psi >= 0.25` coincides with `psi_confidence >= 0.25` (Concept Drift signature seen in Drift B) -> route low-confidence (`< 0.60`) urgent tickets directly to human moderation and collect labeled seed examples before retraining.
+   - `/health` HTTP `503` or `pytest` regression on CI `test` job -> block deployment automatically before `build`.
+
+### Generated Stage 4 Artifacts
+- Serving & Pipeline Code: [`src/router_model.py`](src/router_model.py), [`src/api.py`](src/api.py), [`src/stage4_mlops.py`](src/stage4_mlops.py), [`pyproject.toml`](pyproject.toml), [`tests/test_api_and_pipeline.py`](tests/test_api_and_pipeline.py)
+- MLOps Config & CI: [`Dockerfile`](Dockerfile), [`.dockerignore`](.dockerignore), [`requirements-api.txt`](requirements-api.txt), [`params.yaml`](params.yaml), [`dvc.yaml`](dvc.yaml), [`.github/workflows/ci.yml`](.github/workflows/ci.yml)
+- Model Bundles: [`models/router_v0_baseline.joblib`](models/router_v0_baseline.joblib), [`models/router_v1.joblib`](models/router_v1.joblib)
+- Figures & Metrics: [`figures/stage4_drift_psi_ks.png`](figures/stage4_drift_psi_ks.png), [`figures/stage4_confidence_and_latency.png`](figures/stage4_confidence_and_latency.png), [`results/stage4_metrics.json`](results/stage4_metrics.json), [`results/stage4_drift_metrics.csv`](results/stage4_drift_metrics.csv), [`results/stage4_mlflow_runs.csv`](results/stage4_mlflow_runs.csv)
 
 ---
 

@@ -1,0 +1,18 @@
+# Exclude training data, heavy DL artifacts, notebooks, and local caches from runtime image
+.git/
+.github/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+__pycache__/
+*.py[cod]
+data/
+notebooks/
+figures/
+docs/
+reports/
+mlruns/
+models/*.pt
+results/
+scripts/
+tests/

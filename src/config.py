@@ -9,9 +9,8 @@ from __future__ import annotations
 import hashlib
 import random
 from pathlib import Path
+from typing import Any
 
-import matplotlib as mpl
-import matplotlib.pyplot as plt
 import numpy as np
 
 # ---------------------------------------------------------------------------
@@ -130,6 +129,8 @@ def sha256_file(path: Path) -> str:
 
 def apply_style() -> None:
     """Configure consistent publication-quality Matplotlib styling."""
+    import matplotlib as mpl
+
     mpl.rcParams.update(
         {
             "figure.dpi": 110,
@@ -160,11 +161,13 @@ def apply_style() -> None:
     )
 
 
-def save_fig(fig: mpl.figure.Figure, filename: str, close: bool = False) -> Path:
+def save_fig(fig: Any, filename: str, close: bool = False) -> Path:
     """Save figure under ``figures/<filename>`` at 240 DPI."""
     ensure_dirs()
     out = FIG_DIR / filename
     fig.savefig(out, dpi=240, bbox_inches="tight", facecolor=fig.get_facecolor())
     if close:
+        import matplotlib.pyplot as plt
+
         plt.close(fig)
     return out

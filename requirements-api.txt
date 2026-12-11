@@ -1,0 +1,10 @@
+# Lean serving & CI runtime (zero PyTorch / transformers bloat in production container)
+fastapi==0.165.2
+uvicorn==0.56.0
+pydantic>=2.9.0
+numpy==2.5.3
+scipy==1.18.1
+scikit-learn==1.9.1
+joblib>=1.4.0
+httpx==0.29.0
+pytest==9.2.0

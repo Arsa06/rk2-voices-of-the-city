@@ -1,0 +1,28 @@
+seed: 42
+seeds_5: [42, 43, 44, 45, 46]
+bootstrap_runs: 20
+
+data:
+  corpus: mteb/sib200
+  languages: [eng_Latn, rus_Cyrl, kaz_Cyrl, deu_Latn]
+  embedding_model: sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
+  train_n: 2408
+  val_n: 396
+  test_n: 396
+
+stage2:
+  selected_beta: 0.5
+  wgan_epochs: 200
+  wgan_batch_size: 256
+
+stage3:
+  urgent_topics: [health, politics]
+  fairness_bootstrap_runs: 1000
+  mitigation_centering_alpha: 1.0
+  mitigation_w_kk: 4.0
+
+stage4:
+  model_version: v1
+  psi_monitor_threshold: 0.10
+  psi_alert_threshold: 0.25
+  ks_alpha: 0.05

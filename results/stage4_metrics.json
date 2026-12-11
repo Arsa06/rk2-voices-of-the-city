@@ -1,0 +1,86 @@
+{
+  "thesis": "In multilingual text, clusters capture language before meaning.",
+  "psi_thresholds": {
+    "monitor": 0.1,
+    "alert": 0.25
+  },
+  "drift_scenarios": [
+    {
+      "scenario": "Clean In-Distribution (Test)",
+      "n_samples": 396,
+      "accuracy": 0.7551,
+      "mean_confidence": 0.7696,
+      "mean_norm_entropy": 0.3415,
+      "psi_pc1": 0.0301,
+      "psi_pc2": 0.0724,
+      "psi_non_ascii": 0.0048,
+      "psi_word_count": 0.0785,
+      "psi_confidence": 0.1076,
+      "psi_lang_mix": 0.0,
+      "max_psi": 0.1076,
+      "max_ks_stat": 0.1338,
+      "ks_bonferroni_p": 0.009845,
+      "alert_status": "MONITOR"
+    },
+    {
+      "scenario": "Drift A: Slang & Code-Switch (Covariate)",
+      "n_samples": 396,
+      "accuracy": 0.7652,
+      "mean_confidence": 0.7626,
+      "mean_norm_entropy": 0.3465,
+      "psi_pc1": 0.398,
+      "psi_pc2": 0.0905,
+      "psi_non_ascii": 0.2308,
+      "psi_word_count": 0.2206,
+      "psi_confidence": 0.1207,
+      "psi_lang_mix": 0.0,
+      "max_psi": 0.398,
+      "max_ks_stat": 0.2273,
+      "ks_bonferroni_p": 1.347e-08,
+      "alert_status": "ALERT"
+    },
+    {
+      "scenario": "Drift B: Emerging Novel Topic (Concept)",
+      "n_samples": 160,
+      "accuracy": null,
+      "mean_confidence": 0.6022,
+      "mean_norm_entropy": 0.5559,
+      "psi_pc1": 1.9511,
+      "psi_pc2": 4.3176,
+      "psi_non_ascii": 3.8772,
+      "psi_word_count": 9.6522,
+      "psi_confidence": 4.0191,
+      "psi_lang_mix": 0.0,
+      "max_psi": 9.6522,
+      "max_ks_stat": 0.4691,
+      "ks_bonferroni_p": 1.722e-22,
+      "alert_status": "ALERT"
+    },
+    {
+      "scenario": "Drift C: Kazakh Surge 70% (Demographic)",
+      "n_samples": 200,
+      "accuracy": 0.755,
+      "mean_confidence": 0.728,
+      "mean_norm_entropy": 0.3968,
+      "psi_pc1": 0.8426,
+      "psi_pc2": 0.414,
+      "psi_non_ascii": 0.483,
+      "psi_word_count": 0.2622,
+      "psi_confidence": 0.2704,
+      "psi_lang_mix": 0.8757,
+      "max_psi": 0.8757,
+      "max_ks_stat": 0.4053,
+      "ks_bonferroni_p": 2.496e-19,
+      "alert_status": "ALERT"
+    }
+  ],
+  "latency_benchmark": {
+    "n_requests": 100,
+    "p50_ms": 13.44,
+    "p95_ms": 18.88,
+    "p99_ms": 25.5,
+    "mean_ms": 14.15
+  },
+  "mlflow_runs_logged": 6,
+  "elapsed_seconds": 18.63
+}

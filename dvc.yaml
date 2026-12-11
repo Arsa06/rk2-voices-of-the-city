@@ -1,0 +1,90 @@
+stages:
+  data_prep:
+    cmd: python -m src.data_prep
+    deps:
+      - src/config.py
+      - src/data_prep.py
+    outs:
+      - data/processed/voices_dataset.csv
+      - data/processed/embeddings.npy
+    metrics:
+      - results/data_profile.json:
+          cache: false
+
+  stage1_unsupervised:
+    cmd: python -m src.stage1_unsupervised
+    deps:
+      - data/processed/voices_dataset.csv
+      - data/processed/embeddings.npy
+      - src/stage1_unsupervised.py
+    outs:
+      - figures/stage1_eda_cosine.png
+      - figures/stage1_pca_vs_umap.png
+      - figures/stage1_k_selection.png
+      - figures/stage1_stability_and_centering.png
+      - figures/stage1_null_model_trap.png
+    metrics:
+      - results/stage1_metrics.json:
+          cache: false
+
+  stage2_generative:
+    cmd: python -m src.stage2_generative
+    deps:
+      - data/processed/voices_dataset.csv
+      - data/processed/embeddings.npy
+      - src/stage2_generative.py
+    params:
+      - stage2.selected_beta
+      - stage2.wgan_epochs
+    outs:
+      - models/stage2_beta_cvae_seed42.pt
+      - models/stage2_cwgan_gp_seed42.pt
+    metrics:
+      - results/stage2_metrics.json:
+          cache: false
+
+  stage3_ethics_bias:
+    cmd: python -m src.stage3_ethics_bias
+    deps:
+      - data/processed/voices_dataset.csv
+      - data/processed/embeddings.npy
+      - src/stage3_ethics_bias.py
+    params:
+      - stage3.urgent_topics
+      - stage3.mitigation_w_kk
+    outs:
+      - docs/MODEL_CARD.md
+      - docs/MODEL_CARD.pdf
+    metrics:
+      - results/stage3_metrics.json:
+          cache: false
+
+  build_router:
+    cmd: python -m src.router_model
+    deps:
+      - data/processed/voices_dataset.csv
+      - data/processed/embeddings.npy
+      - src/router_model.py
+    params:
+      - stage3.mitigation_w_kk
+    outs:
+      - models/router_v0_baseline.joblib
+      - models/router_v1.joblib
+
+  stage4_mlops:
+    cmd: python -m src.stage4_mlops
+    deps:
+      - models/router_v0_baseline.joblib
+      - models/router_v1.joblib
+      - src/router_model.py
+      - src/api.py
+      - src/stage4_mlops.py
+    params:
+      - stage4.psi_monitor_threshold
+      - stage4.psi_alert_threshold
+    outs:
+      - figures/stage4_drift_psi_ks.png
+      - figures/stage4_confidence_and_latency.png
+    metrics:
+      - results/stage4_metrics.json:
+          cache: false

@@ -1,0 +1,57 @@
+name: Voices of the City CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install ruff linter
+        run: pip install --no-cache-dir ruff==0.17.6
+      - name: Run static lint checks
+        run: ruff check --select I,UP,F,E --ignore E501 src/ tests/
+
+  test:
+    needs: lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install API test dependencies
+        run: pip install --no-cache-dir -r requirements-api.txt
+      - name: Run FastAPI & drift unit tests
+        run: pytest -v tests/
+
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build production FastAPI Docker image
+        run: docker build -t voices-router:ci .
+      - name: Smoke-test live container /health and /predict endpoints
+        run: |
+          docker run -d --name voices-ci -p 8000:8000 voices-router:ci
+          trap "docker rm -f voices-ci || true" EXIT
+          for i in $(seq 1 20); do
+            if curl -sf http://127.0.0.1:8000/health; then break; fi
+            sleep 1
+          done
+          echo ""
+          curl -sf -X POST http://127.0.0.1:8000/predict \
+            -H "Content-Type: application/json" \
+            -d '{"text": "Emergency hospital shortage reported by citizens."}'
+          echo ""
+          curl -sf -X POST http://127.0.0.1:8000/predict \
+            -H "Content-Type: application/json" \
+            -d '{"text": "Жаңа мектеп пен аурухана құрылысы басталды."}'

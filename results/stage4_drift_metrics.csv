@@ -1,0 +1,5 @@
+scenario,n_samples,accuracy,mean_confidence,mean_norm_entropy,psi_pc1,psi_pc2,psi_non_ascii,psi_word_count,psi_confidence,psi_lang_mix,max_psi,max_ks_stat,ks_bonferroni_p,alert_status
+Clean In-Distribution (Test),396,0.7551,0.7696,0.3415,0.0301,0.0724,0.0048,0.0785,0.1076,0.0,0.1076,0.1338,0.009845,MONITOR
+Drift A: Slang & Code-Switch (Covariate),396,0.7652,0.7626,0.3465,0.398,0.0905,0.2308,0.2206,0.1207,0.0,0.398,0.2273,1.347e-08,ALERT
+Drift B: Emerging Novel Topic (Concept),160,,0.6022,0.5559,1.9511,4.3176,3.8772,9.6522,4.0191,0.0,9.6522,0.4691,1.722e-22,ALERT
+Drift C: Kazakh Surge 70% (Demographic),200,0.755,0.728,0.3968,0.8426,0.414,0.483,0.2622,0.2704,0.8757,0.8757,0.4053,2.496e-19,ALERT

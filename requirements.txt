@@ -22,3 +22,6 @@ httpx==0.29.0
 ruff==0.17.6
 nbformat==5.11.1
 nbconvert==7.17.2
+mlflow-skinny==3.18.1
+joblib>=1.4.0
+pypdf>=4.0.0
