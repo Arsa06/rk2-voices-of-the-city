@@ -1,0 +1,8 @@
+proxy_probe,n_features,test_accuracy,test_roc_auc,mutual_info_mean,abs_spearman_rho
+non_ascii_ratio -> Cyrillic vs Latin,1,1.0,1.0,0.6944,0.8755
+non_ascii_ratio -> Kazakh vs Rest,1,0.8157,0.8916,0.2453,0.5938
+word_count + char_len -> Kazakh vs Rest,2,0.7652,0.8205,0.0112,0.2632
+embedding_pc1 -> Kazakh vs Rest,1,0.9192,0.9369,0.3364,0.6553
+full_384d_embedding -> Kazakh vs Rest,384,0.9495,0.9817,0.0683,0.2601
+full_384d_embedding -> Exact 4-Lang Probe,384,0.5556,0.8046,0.0566,
+char_ngram_text -> Exact 4-Lang Probe,1000,1.0,1.0,0.1204,

@@ -1,0 +1,17 @@
+model,lang_code,length_group,n,accuracy,macro_f1,f1_ci95_low,f1_ci95_high,urgent_tpr,urgent_sel_rate
+Raw Baseline,en,short (<=17w),29,0.6552,0.6372,0.3588,0.7881,0.5714,0.2069
+Mitigated Fair,en,short (<=17w),29,0.6552,0.6236,0.3473,0.8,0.5714,0.2414
+Raw Baseline,en,long (>=18w),70,0.9,0.8877,0.7668,0.9565,0.9444,0.2429
+Mitigated Fair,en,long (>=18w),70,0.8143,0.8134,0.6901,0.9089,0.8333,0.2143
+Raw Baseline,ru,short (<=17w),48,0.6875,0.6542,0.4323,0.7741,0.6923,0.2292
+Mitigated Fair,ru,short (<=17w),48,0.6667,0.6478,0.4451,0.7697,0.6154,0.2292
+Raw Baseline,ru,long (>=18w),51,0.9216,0.9091,0.7763,0.9795,1.0,0.2353
+Mitigated Fair,ru,long (>=18w),51,0.9412,0.9351,0.8216,1.0,1.0,0.2353
+Raw Baseline,kk,short (<=17w),63,0.5873,0.5458,0.36,0.6698,0.5333,0.1429
+Mitigated Fair,kk,short (<=17w),63,0.5873,0.5221,0.3864,0.6123,0.6,0.1905
+Raw Baseline,kk,long (>=18w),36,0.6944,0.6675,0.4198,0.7468,0.6,0.1944
+Mitigated Fair,kk,long (>=18w),36,0.8611,0.8374,0.5675,0.9309,0.9,0.2778
+Raw Baseline,de,short (<=17w),40,0.675,0.5867,0.4046,0.6968,0.6667,0.2
+Mitigated Fair,de,short (<=17w),40,0.675,0.5867,0.4107,0.698,0.6667,0.2
+Raw Baseline,de,long (>=18w),59,0.8644,0.8574,0.7331,0.943,0.9375,0.2542
+Mitigated Fair,de,long (>=18w),59,0.8136,0.8184,0.6905,0.9063,0.8125,0.2203

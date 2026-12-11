@@ -1,0 +1,21 @@
+metric,estimate,ci95_low,ci95_high,model
+overall_acc,0.7626,0.7222,0.8056,Raw Baseline
+overall_macro_f1,0.7551,0.7082,0.7978,Raw Baseline
+overall_macro_recall,0.7376,0.6899,0.7848,Raw Baseline
+worst_group_f1,0.6158,0.4915,0.7129,Raw Baseline
+delta_macro_f1,0.2009,0.1037,0.3632,Raw Baseline
+delta_macro_recall,0.2407,0.1307,0.3809,Raw Baseline
+delta_dp_urgent,0.0707,0.0303,0.2121,Raw Baseline
+delta_tpr_urgent,0.28,0.1348,0.5556,Raw Baseline
+delta_fpr_urgent,0.0,0.013,0.0781,Raw Baseline
+delta_eodds_urgent,0.28,0.1348,0.5556,Raw Baseline
+overall_acc,0.7551,0.7121,0.798,Mitigated Fair
+overall_macro_f1,0.7467,0.6983,0.7886,Mitigated Fair
+overall_macro_recall,0.7403,0.6917,0.7865,Mitigated Fair
+worst_group_f1,0.6663,0.5584,0.7341,Mitigated Fair
+delta_macro_f1,0.1388,0.0604,0.28,Mitigated Fair
+delta_macro_recall,0.1299,0.0494,0.2765,Mitigated Fair
+delta_dp_urgent,0.0202,0.0303,0.1717,Mitigated Fair
+delta_tpr_urgent,0.08,0.0561,0.375,Mitigated Fair
+delta_fpr_urgent,0.027,0.014,0.1043,Mitigated Fair
+delta_eodds_urgent,0.08,0.0623,0.375,Mitigated Fair

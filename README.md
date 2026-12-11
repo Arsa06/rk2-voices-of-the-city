@@ -16,20 +16,21 @@ A municipal citizen hotline receives messages across multiple languages and scri
 ## Project Roadmap
 - **Stage 1 (Week 1 — Completed):** Unsupervised clustering, PCA vs. UMAP comparison, 20-bootstrap ARI stability, language-centering ablation, and null-model trap experiment ([`notebooks/01_stage1_unsupervised.ipynb`](notebooks/01_stage1_unsupervised.ipynb)).
 - **Stage 2 (Week 2 — Completed):** Topic-conditioned Beta-VAE (+ beta sweep), cWGAN-GP, mode-collapse tests, TSTR/TR+S evaluation, latent interpolations, and nearest-neighbour privacy audit ([`notebooks/02_stage2_generative.ipynb`](notebooks/02_stage2_generative.ipynb)).
-- **Stage 3 (Week 2 — Upcoming):** Multilingual fairness evaluation (with 95% bootstrap CIs), intersectional & proxy bias audit, mitigation trade-off curve, and 1-page Model Card.
+- **Stage 3 (Week 2 — Completed):** Multilingual fairness evaluation (with 1,000-bootstrap 95% CIs), intersectional & proxy bias audit, mitigation trade-off curves, and 1-page Model Card ([`notebooks/03_stage3_ethics_bias.ipynb`](notebooks/03_stage3_ethics_bias.ipynb), [`docs/MODEL_CARD.pdf`](docs/MODEL_CARD.pdf)).
 - **Stage 4 (Week 3 — Upcoming):** FastAPI routing API (`/predict`, `/health`), Docker container, `pytest` suite, GitHub Actions CI, drift monitoring (PSI + KS), and rollback plan.
 - **Stage 5 (Week 3 — Upcoming):** Case study (*Microsoft Tay*) and *My Project in 2030* essay.
 
 ---
 
-## Quickstart (Reproducing Stages 0–2)
+## Quickstart (Reproducing Stages 0–3)
 ```bash
 pip install -r requirements.txt
 python -m src.data_prep
 python -m src.stage1_unsupervised
 python -m src.stage2_generative
+python -m src.stage3_ethics_bias
 ```
-Or inspect the executed notebooks interactively: [`notebooks/01_stage1_unsupervised.ipynb`](notebooks/01_stage1_unsupervised.ipynb) and [`notebooks/02_stage2_generative.ipynb`](notebooks/02_stage2_generative.ipynb).
+Or inspect the executed notebooks interactively: [`notebooks/01_stage1_unsupervised.ipynb`](notebooks/01_stage1_unsupervised.ipynb), [`notebooks/02_stage2_generative.ipynb`](notebooks/02_stage2_generative.ipynb), and [`notebooks/03_stage3_ethics_bias.ipynb`](notebooks/03_stage3_ethics_bias.ipynb).
 
 ---
 
@@ -79,6 +80,23 @@ All stochastic experiments run across **5 seeds (`42..46`)** (`mean +/- std`), r
 - Figures: [`figures/stage2_beta_sweep.png`](figures/stage2_beta_sweep.png), [`figures/stage2_latent_and_interpolation.png`](figures/stage2_latent_and_interpolation.png), [`figures/stage2_gan_diagnostics_and_collapse.png`](figures/stage2_gan_diagnostics_and_collapse.png), [`figures/stage2_tstr_and_augmentation.png`](figures/stage2_tstr_and_augmentation.png), [`figures/stage2_privacy_dcr.png`](figures/stage2_privacy_dcr.png)
 - Metrics & Tables: [`results/stage2_metrics.json`](results/stage2_metrics.json), [`results/stage2_beta_sweep.csv`](results/stage2_beta_sweep.csv), [`results/stage2_quality_and_collapse.csv`](results/stage2_quality_and_collapse.csv), [`results/stage2_language_coverage.csv`](results/stage2_language_coverage.csv), [`results/stage2_tstr_results.csv`](results/stage2_tstr_results.csv), [`results/stage2_tstr_per_language.csv`](results/stage2_tstr_per_language.csv), [`results/stage2_privacy_audit.csv`](results/stage2_privacy_audit.csv), [`results/stage2_interpolations.csv`](results/stage2_interpolations.csv), [`results/stage2_retrieved_sentences.csv`](results/stage2_retrieved_sentences.csv)
 - Checkpoints: [`models/stage2_beta_cvae_seed42.pt`](models/stage2_beta_cvae_seed42.pt), [`models/stage2_cwgan_gp_seed42.pt`](models/stage2_cwgan_gp_seed42.pt)
+
+---
+
+## Stage 3 Key Results (Ethics, Bias & Model Card)
+All Stage 3 audits run on the strictly disjoint held-out test split (`N=396`, 1,000 stratified bootstrap CIs), reproducible from [`src/stage3_ethics_bias.py`](src/stage3_ethics_bias.py) and [`notebooks/03_stage3_ethics_bias.ipynb`](notebooks/03_stage3_ethics_bias.ipynb).
+
+1. **Multilingual Fairness Gaps with 95% Bootstrap CIs (`Raw v0.9` vs. `Mitigated v1.0`):**
+   - `Raw v0.9`: `Overall Macro-F1 = 0.7551 [0.7082, 0.7978]`, Kazakh (`kk`) `Macro-F1 = 0.6158 [0.4915, 0.7137]`, `kk` urgent (`health + politics`) `TPR = 0.5600` (vs. `0.8400` on `en`/`ru`/`de`), `Delta Macro-F1 = 0.2009 [0.1037, 0.3632]`, `Delta Macro-Recall = 0.2407`, `Urgent Delta DP = 0.0707`, `Urgent Delta EOdds = 0.2800 [0.1348, 0.5556]`.
+   - `Mitigated v1.0` (`Full Language Centering + Kazakh Sample Reweighing w_kk=4.0`, powered by a zero-leakage `train`-fitted char n-gram language probe at `100.00%` test accuracy): raises `kk Macro-F1` to **`0.6663 [0.5584, 0.7570]`** and `kk Urgent TPR` to **`0.7200`**, narrowing `Delta Macro-F1` to **`0.1388`** (`-0.0621`), `Delta Macro-Recall` to **`0.1299`** (`-0.1108`), `Urgent Delta DP` to **`0.0202`**, and `Urgent Delta EOdds` to **`0.0800`** (`-0.2000`) at a minimal `-0.0084` overall Macro-F1 trade-off (`0.7467`).
+2. **Intersectional Audit (`lang_code x msg_length`):** Short Kazakh messages (`<=17w`, `n=63`) are the most vulnerable intersectional group (`Macro-F1 = 0.5458` raw / `0.5221` mitigated, though `Urgent TPR` rises from `0.5333` to `0.6000`), whereas long Kazakh messages (`>=18w`, `n=36`) surge from `0.6675` to **`0.8374`** (`Urgent TPR`: `0.6000 -> 0.9000`).
+3. **Proxy Leakage Proof:** Dropping `lang_code` fails to remove language identity — `non_ascii_ratio` separates Cyrillic vs. Latin (`Acc = 1.0000`, `AUC = 1.0000`), `word_count + char_len` predicts Kazakh (`Acc = 0.7652`, `AUC = 0.8205`), `384D` embeddings isolate Kazakh (`Acc = 0.9495`, `AUC = 0.9817`), and character n-grams recover all 4 languages (`Acc = 1.0000`).
+4. **Pareto Mitigation & 1-Page Model Card:** Plain representation centering (`alpha=1.0, w_kk=1.0`) maximizes `Macro-F1` at **`0.7728`** (`kk=0.6819`, `Delta F1=0.1434`), while `w_kk=4.0` minimizes cross-language disparity; urgent thresholding ($\tau_{\text{kk}} < 0.50$) highlights the Demographic Parity vs. Equal Opportunity trade-off. Conditional deployment approval is documented in [`docs/MODEL_CARD.md`](docs/MODEL_CARD.md) and [`docs/MODEL_CARD.pdf`](docs/MODEL_CARD.pdf).
+
+### Generated Stage 3 Artifacts
+- Model Card (1 page): [`docs/MODEL_CARD.md`](docs/MODEL_CARD.md), [`docs/MODEL_CARD.pdf`](docs/MODEL_CARD.pdf)
+- Figures: [`figures/stage3_fairness_by_language.png`](figures/stage3_fairness_by_language.png), [`figures/stage3_intersectional_heatmap.png`](figures/stage3_intersectional_heatmap.png), [`figures/stage3_proxy_leakage.png`](figures/stage3_proxy_leakage.png), [`figures/stage3_mitigation_tradeoff.png`](figures/stage3_mitigation_tradeoff.png)
+- Tables: [`results/stage3_metrics.json`](results/stage3_metrics.json), [`results/stage3_fairness_summary.csv`](results/stage3_fairness_summary.csv), [`results/stage3_fairness_by_language.csv`](results/stage3_fairness_by_language.csv), [`results/stage3_stage1_vs_stage3.csv`](results/stage3_stage1_vs_stage3.csv), [`results/stage3_intersectional_subgroups.csv`](results/stage3_intersectional_subgroups.csv), [`results/stage3_proxy_audit.csv`](results/stage3_proxy_audit.csv), [`results/stage3_mitigation_sweep.csv`](results/stage3_mitigation_sweep.csv), [`results/stage3_threshold_sweep.csv`](results/stage3_threshold_sweep.csv)
 
 ---
 

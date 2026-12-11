@@ -1,0 +1,16 @@
+model,group,accuracy,macro_f1,macro_recall
+Stage 1: Unsupervised UMAP-15 KMeans (k=7),en,0.6364,0.4911,0.5225
+Stage 1: Unsupervised UMAP-15 KMeans (k=7),ru,0.6667,0.5315,0.5607
+Stage 1: Unsupervised UMAP-15 KMeans (k=7),kk,0.3535,0.2293,0.2494
+Stage 1: Unsupervised UMAP-15 KMeans (k=7),de,0.6364,0.5003,0.5256
+Stage 1: Unsupervised UMAP-15 KMeans (k=7),overall,0.5732,0.4494,0.4646
+Stage 3: Raw Linear Router,en,0.8283,0.8167,0.8173
+Stage 3: Raw Linear Router,ru,0.8081,0.799,0.7821
+Stage 3: Raw Linear Router,kk,0.6263,0.6158,0.5765
+Stage 3: Raw Linear Router,de,0.7879,0.7805,0.7746
+Stage 3: Raw Linear Router,overall,0.7626,0.7551,0.7376
+Stage 3: Mitigated Fair Router,en,0.7677,0.7584,0.759
+Stage 3: Mitigated Fair Router,ru,0.8081,0.8051,0.7925
+Stage 3: Mitigated Fair Router,kk,0.6869,0.6663,0.6626
+Stage 3: Mitigated Fair Router,de,0.7576,0.7542,0.7471
+Stage 3: Mitigated Fair Router,overall,0.7551,0.7467,0.7403
