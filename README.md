@@ -33,7 +33,7 @@ python -m src.router_model
 python -m src.stage4_mlops
 python -m src.build_final_report
 
-# Run 2-minute defence walkthrough demo (or hit live http://127.0.0.1:8000/docs via Swagger UI)
+# Run 2-minute defence walkthrough demo, Interactive Web UI (http://127.0.0.1:8000/), or Swagger UI (/docs)
 python scripts/run_demo.py
 uvicorn src.api:app --host 0.0.0.0 --port 8000
 
@@ -173,7 +173,7 @@ Rollback is designed for sub-minute recovery at two independent layers:
 - **Final Report (8 pages exact, within 6–8 page rubric):** [`reports/Voices_of_the_City_RK2_Report.pdf`](reports/Voices_of_the_City_RK2_Report.pdf) generated deterministically by [`src/build_final_report.py`](src/build_final_report.py) directly from `results/` JSON/CSV artifacts and `figures/` plots.
 - **1-Page Model Card:** [`docs/MODEL_CARD.md`](docs/MODEL_CARD.md) and [`docs/MODEL_CARD.pdf`](docs/MODEL_CARD.pdf).
 - **Stage 5 Capstone Case Study & Essay:** [`docs/STAGE5_CASE_STUDY_TAY.md`](docs/STAGE5_CASE_STUDY_TAY.md) (*Microsoft Tay*, 2016 tied to Stages 1–4 safeguards) and [`docs/STAGE5_ESSAY_2030.md`](docs/STAGE5_ESSAY_2030.md) (*My Project in 2030*: Foundation Models, Regulation, Edge AI, Explainability).
-- **2-Minute Live Demo:** Run [`scripts/run_demo.py`](scripts/run_demo.py) in-process (`python scripts/run_demo.py`) or against a live server (`uvicorn src.api:app --port 8000`, interactive Swagger UI at `http://127.0.0.1:8000/docs` + `python scripts/run_demo.py --url http://127.0.0.1:8000`).
+- **2-Minute Live Demo:** Open the interactive **Web Testing UI** at `http://127.0.0.1:8000/` (`uvicorn src.api:app --port 8000`) featuring `Fast TF-IDF` vs. local `Live MiniLM-384D` mode and side-by-side `v1` vs. `v0` comparison, inspect interactive Swagger docs at `http://127.0.0.1:8000/docs`, or run [`scripts/run_demo.py`](scripts/run_demo.py) (`python scripts/run_demo.py`).
 
 ---
 

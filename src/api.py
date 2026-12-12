@@ -8,15 +8,19 @@ Rollback to baseline v0:
 
 from __future__ import annotations
 
+import importlib.util
 import math
 import os
 import time
 from typing import Any, Literal
 
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-from src.router_model import VoicesRouter, load_router
+from src.config import EMBED_MODEL_NAME
+from src.router_model import VoicesRouter, detect_script, load_router
+from src.web_ui import INDEX_HTML
 
 DISCLAIMER_TEXT = (
     "Automated triage assistance only. Human review is mandatory before acting on "
@@ -25,11 +29,35 @@ DISCLAIMER_TEXT = (
 
 START_TIME = time.perf_counter()
 _ROUTER_CACHE: dict[str, VoicesRouter] = {}
+_MINILM_CACHE: dict[str, Any] = {}
 
 
-def get_active_router() -> VoicesRouter:
-    """Resolve active router dynamically from MODEL_VERSION so rollbacks apply cleanly."""
-    ver_key = os.getenv("MODEL_VERSION", "v1").strip().lower() or "v1"
+def _is_minilm_available() -> bool:
+    """Return True only when sentence_transformers is installed locally (not in lean Docker)."""
+    return importlib.util.find_spec("sentence_transformers") is not None
+
+
+def _encode_minilm(text: str) -> list[float]:
+    """Lazily load MiniLM-L12-v2 once and return a normalized 384D vector."""
+    if not _is_minilm_available():
+        raise HTTPException(
+            status_code=503,
+            detail="Live MiniLM encoding requires sentence-transformers + torch (disabled in lean API container).",
+        )
+    if "encoder" not in _MINILM_CACHE:
+        os.environ.setdefault("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")
+        os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
+        from sentence_transformers import SentenceTransformer
+
+        _MINILM_CACHE["encoder"] = SentenceTransformer(EMBED_MODEL_NAME)
+    vec = _MINILM_CACHE["encoder"].encode([text], normalize_embeddings=True, show_progress_bar=False)[0]
+    return vec.astype(float).tolist()
+
+
+def get_active_router(version_override: str | None = None) -> VoicesRouter:
+    """Resolve active router dynamically from override or MODEL_VERSION so rollbacks apply cleanly."""
+    raw_ver = version_override if version_override is not None else os.getenv("MODEL_VERSION", "v1")
+    ver_key = raw_ver.strip().lower() or "v1"
     if ver_key not in _ROUTER_CACHE:
         _ROUTER_CACHE[ver_key] = load_router(ver_key)
     return _ROUTER_CACHE[ver_key]
@@ -53,6 +81,14 @@ class PredictRequest(BaseModel):
     lang_hint: Literal["en", "ru", "kk", "de"] | None = Field(
         default=None,
         description="Optional ISO language hint; when omitted, detected automatically.",
+    )
+    use_minilm: bool = Field(
+        default=False,
+        description="Encode input text via live MiniLM-L12-v2 when available locally.",
+    )
+    model_version: Literal["v0", "v1"] | None = Field(
+        default=None,
+        description="Optional router override ('v1' fair-mitigated or 'v0' raw baseline).",
     )
 
     @field_validator("text")
@@ -114,6 +150,12 @@ app = FastAPI(
 )
 
 
+@app.get("/", response_class=HTMLResponse, include_in_schema=False)
+def root_ui() -> HTMLResponse:
+    """Serve interactive citizen feedback testing dashboard."""
+    return HTMLResponse(content=INDEX_HTML)
+
+
 @app.get("/health", response_model=HealthResponse)
 def health() -> HealthResponse:
     """Liveness/readiness endpoint verifying loaded model bundle."""
@@ -140,6 +182,8 @@ def model_info() -> dict[str, Any]:
         "urgent_topics": sorted(router.urgent_topics),
         "topic_names": router.topic_names,
         "val_reference_n": router.ref_stats["val_n"],
+        "minilm_available": _is_minilm_available(),
+        "minilm_model": EMBED_MODEL_NAME,
         "disclaimer": DISCLAIMER_TEXT,
     }
 
@@ -148,9 +192,16 @@ def model_info() -> dict[str, Any]:
 def predict(payload: PredictRequest) -> PredictResponse:
     """Route a citizen message or 384D embedding to one of 7 municipal queues."""
     t0 = time.perf_counter()
-    router = get_active_router()
+    router = get_active_router(payload.model_version)
     if payload.embedding is not None:
         out = router.predict_embedding(payload.embedding, lang_hint=payload.lang_hint)
+    elif payload.use_minilm:
+        assert payload.text is not None
+        lang_detected = router.detect_language(payload.text, lang_hint=payload.lang_hint)
+        vec = _encode_minilm(payload.text)
+        out = router.predict_embedding(vec, lang_hint=lang_detected)
+        out["detected_script"] = detect_script(payload.text)
+        out["inference_mode"] = "minilm_384d_live"
     else:
         assert payload.text is not None
         out = router.predict_text(payload.text, lang_hint=payload.lang_hint)

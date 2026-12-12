@@ -126,3 +126,30 @@ def test_dataset_parallel_group_split_integrity() -> None:
             splits_by_group[row["parallel_group"]].add(row["split"])
     assert n_rows == 3596
     assert all(len(splits) == 1 for splits in splits_by_group.values())
+
+
+def test_root_ui_serves_html() -> None:
+    resp = client.get("/")
+    assert resp.status_code == 200
+    assert "text/html" in resp.headers.get("content-type", "")
+    assert "Voices of the City" in resp.text
+
+
+def test_model_info_and_version_override() -> None:
+    info = client.get("/model-info")
+    assert info.status_code == 200
+    assert isinstance(info.json()["minilm_available"], bool)
+
+    r_v0 = client.post(
+        "/predict",
+        json={"text": "Hospital emergency crowding reported.", "model_version": "v0"},
+    )
+    assert r_v0.status_code == 200
+    assert r_v0.json()["model_version"] == "v0.9-raw-baseline"
+
+    r_v1 = client.post(
+        "/predict",
+        json={"text": "Hospital emergency crowding reported.", "model_version": "v1"},
+    )
+    assert r_v1.status_code == 200
+    assert r_v1.json()["model_version"] == "v1.0-fair-mitigated"
