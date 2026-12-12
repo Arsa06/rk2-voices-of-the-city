@@ -69,8 +69,8 @@ BORDER = colors.HexColor("#CBD5E1")
 
 PAGE_W, PAGE_H = A4
 MARGIN_X = 1.40 * cm
-MARGIN_TOP = 1.38 * cm
-MARGIN_BOT = 1.32 * cm
+MARGIN_TOP = 1.08 * cm
+MARGIN_BOT = 1.15 * cm
 USABLE_W = PAGE_W - 2.0 * MARGIN_X
 
 
@@ -310,18 +310,9 @@ def _fig_flowable(filename: str, max_w: float, max_h: float | None = None) -> RL
 
 def _draw_chrome(canvas: Any, doc: Any) -> None:
     canvas.saveState()
-    page_num = canvas.getPageNumber()
-    canvas.setFont("DejaVu", 7.3)
+    canvas.setFont("DejaVu", 8.0)
     canvas.setFillColor(MUTED)
-    canvas.drawString(MARGIN_X, PAGE_H - 0.88 * cm, "Voices of the City — Machine Learning II (RK2) Final Report")
-    canvas.drawRightString(PAGE_W - MARGIN_X, PAGE_H - 0.88 * cm, "Variant 3 · MLOps, Fairness & Generative ML")
-    canvas.setStrokeColor(BORDER)
-    canvas.setLineWidth(0.5)
-    canvas.line(MARGIN_X, PAGE_H - 1.04 * cm, PAGE_W - MARGIN_X, PAGE_H - 1.04 * cm)
-
-    canvas.line(MARGIN_X, 0.96 * cm, PAGE_W - MARGIN_X, 0.96 * cm)
-    canvas.drawString(MARGIN_X, 0.58 * cm, "Arsen Kantpay (Қантпай Әрсен) · Reproducible from GitHub repository")
-    canvas.drawRightString(PAGE_W - MARGIN_X, 0.58 * cm, f"Page {page_num} of {TOTAL_PAGES}")
+    canvas.drawCentredString(PAGE_W / 2.0, 0.62 * cm, str(canvas.getPageNumber()))
     canvas.restoreState()
 
 
@@ -387,7 +378,8 @@ def build_report(out_path: Path = REPORT_PDF_PATH) -> Path:
             [Paragraph("Voices of the City: Multilingual Citizen Feedback Analysis", st["title"])],
             [
                 Paragraph(
-                    "Machine Learning II (RK2 Final Research Project) · Variant 3 · Author: Arsen Kantpay (Қантпай Әрсен) · Instructor: Kaussylkhanova A.T.",
+                    "Machine Learning II (RK2 Final Research Project) · Variant 3 · Author: Arsen Kantpay (Қантпай Әрсен) · Instructor: Kaussylkhanova A.T.<br/>"
+                    'GitHub: <link href="https://github.com/Arsa06/rk2-voices-of-the-city" color="#99F6E4"><u>https://github.com/Arsa06/rk2-voices-of-the-city</u></link>',
                     st["subtitle"],
                 )
             ],
@@ -434,7 +426,7 @@ def build_report(out_path: Path = REPORT_PDF_PATH) -> Path:
             Paragraph(f"NMI-lang {u2_nmi_lang:.4f}<br/>NMI-topic {u2_nmi_topic:.4f}", st["kpi_num"]),
             Paragraph(f"cWGAN TSTR<br/>F1 {gan_tstr['macro_f1_mean']:.4f} ± {gan_tstr['macro_f1_std']:.4f}", st["kpi_num"]),
             Paragraph(f"kk Urgent TPR<br/>{pl_raw['kk']['urgent_tpr']:.2f} → {pl_mit['kk']['urgent_tpr']:.2f}", st["kpi_num"]),
-            Paragraph(f"API p50 {lat['p50_ms']:.2f} ms<br/>10/10 pytest pass", st["kpi_num"]),
+            Paragraph(f"API p50 {lat['p50_ms']:.2f} ms<br/>12/12 pytest pass", st["kpi_num"]),
         ],
         [
             Paragraph("Stage 1 (k=2): clusters capture language first", st["kpi_lbl"]),
@@ -740,25 +732,21 @@ def build_report(out_path: Path = REPORT_PDF_PATH) -> Path:
     story.append(PageBreak())
 
     # =========================================================================
-    # PAGE 5: STAGE 4 — MLOPS, DRIFT MONITORING & ROLLBACK PLAN
+    # PAGE 5: STAGE 4 — MLOPS, DRIFT MONITORING, ROLLBACK & LIVE DEMO
     # =========================================================================
-    story.append(_section_banner("5. Stage 4 — MLOps Deployment, CI/CD, PSI/KS Drift Detection & Rollback Plan", st))
-    story.append(Spacer(1, 5))
+    story.append(_section_banner("5. Stage 4 — MLOps Deployment, Drift Detection, Rollback & Live Demo", st))
+    story.append(Spacer(1, 3))
 
     story.append(
         Paragraph(
-            f"<b>Lean FastAPI Service, Testing & CI Boundaries:</b> Production routing runs via <code>src/api.py</code> exposing <code>/health</code>, "
-            f"<code>/model-info</code>, and <code>/predict</code> with strict Pydantic v2 validation (3–2,000 char text or finite 384D vector, mandatory human "
-            f"disclaimer). Packaging self-contained logistic+TF-IDF <code>.joblib</code> bundles (<b>1.001 MiB</b> each for <code>v0.9-raw-baseline</code> "
-            f"[Acc 0.7626] and default <code>v1.0-fair-mitigated</code> [Acc 0.7551]) eliminates PyTorch/Transformers/Matplotlib from <code>Dockerfile</code>, "
-            f"delivering live TestClient latency of <b>p50 = {lat['p50_ms']:.2f} ms</b>, <b>p95 = {lat['p95_ms']:.2f} ms</b>, <b>p99 = {lat['p99_ms']:.2f} ms</b> "
-            f"(N={lat['n_requests']}). GitHub Actions CI executes <code>ruff</code> linting, all <b>10 automated pytest checks</b>, and Docker build + "
-            f"live container probes; CI intentionally skips GPU embedding extraction, generative training, 1,000x fairness bootstraps, and stress tests, which "
-            f"are governed by <code>dvc.yaml</code> and <b>{s4['mlflow_runs_logged']} tracked MLflow runs</b> (<code>results/stage4_mlflow_runs.csv</code>).",
+            f"<b>Lean FastAPI Service, CI & Tracking:</b> Routing runs via <code>src/api.py</code> (<code>/</code> Web UI, <code>/health</code>, <code>/model-info</code>, <code>/predict</code>) "
+            f"with Pydantic v2 validation and <b>1.001 MiB</b> <code>.joblib</code> routers (<code>v0.9</code> Acc 0.7626, default <code>v1.0</code> Acc 0.7551), achieving live TestClient latency "
+            f"<b>p50={lat['p50_ms']:.2f} ms</b> / <b>p95={lat['p95_ms']:.2f} ms</b> (N={lat['n_requests']}). GitHub Actions CI checks <code>ruff</code>, <b>12 pytest tests</b>, and lean Docker build "
+            f"(zero PyTorch/Matplotlib bloat); offline extraction, generative training, fairness CIs &amp; <b>{s4['mlflow_runs_logged']} MLflow runs</b> follow <code>dvc.yaml</code>.",
             st["body"],
         )
     )
-    story.append(Spacer(1, 3))
+    story.append(Spacer(1, 2))
 
     d_cln = drift_by["Clean In-Distribution (Test)"]
     d_a = drift_by["Drift A: Slang & Code-Switch (Covariate)"]
@@ -777,29 +765,83 @@ def build_report(out_path: Path = REPORT_PDF_PATH) -> Path:
             s4_rows,
             [115, 28, 44, 52, 118, 108, USABLE_W - 465],
             st,
-            vpad=2.8,
+            vpad=2.1,
         )
     )
-    story.append(Spacer(1, 5))
+    story.append(Spacer(1, 3))
 
     story.append(
         _callout_box(
-            "<b>Production Rollback & Drift Escalation Plan:</b><br/>"
-            "• <b>Tier 1 (&lt;15s Runtime Switch):</b> Restart container with <code>-e MODEL_VERSION=v0</code> to fall back dynamically from mitigated <code>v1</code> "
-            "to verified <code>router_v0_baseline.joblib</code> and verify via <code>GET /health</code> (caveat: <code>kk Urgent TPR</code> drops back toward 0.5600, requiring human SLA monitoring).<br/>"
-            "• <b>Tier 2 (Immutable Pin &amp; Concept Hold):</b> On code regression, run <code>git revert</code> to trigger CI rollback. If a PSI alert coincides with "
-            "<code>psi_confidence ≥ 0.25</code> (as in Drift B, where entropy rises 0.3415 → 0.5559), quarantine confidence &lt; 0.60 urgent tickets for human triage before retraining.",
+            "<b>Production Rollback &amp; Escalation:</b> <b>Tier 1 (&lt;15s Switch):</b> <code>docker run -e MODEL_VERSION=v0 ...</code> reverts live API from <code>v1</code> to <code>v0</code> "
+            "(verified on <code>/health</code>; caveat: <code>kk Urgent TPR</code> drops toward 0.5600). <b>Tier 2 (Concept Hold):</b> When PSI alert hits <code>psi_confidence ≥ 0.25</code> "
+            "(Drift B entropy 0.3415 → 0.5559), quarantine confidence &lt; 0.60 urgent tickets for human moderation before retraining.",
             st,
             bg=BG_WARN,
             accent=AMBER,
-            pad=(5.0, 5.0),
+            pad=(3.8, 3.8),
         )
     )
-    story.append(Spacer(1, 5))
-    story.append(_fig_flowable("stage4_drift_psi_ks.png", max_w=465, max_h=168))
+    story.append(Spacer(1, 3))
+    story.append(_fig_flowable("stage4_drift_psi_ks.png", max_w=420, max_h=124))
     story.append(Paragraph("Figure 4a. Multi-feature PSI thresholds (0.10 Monitor / 0.25 Alert) and Bonferroni-adjusted two-sample KS statistics.", st["caption"]))
-    story.append(_fig_flowable("stage4_confidence_and_latency.png", max_w=465, max_h=168))
-    story.append(Paragraph(f"Figure 4b. Confidence drop separating Concept vs. Covariate drift (left) and live /predict latency (mean {lat['mean_ms']:.2f} ms, p95 {lat['p95_ms']:.2f} ms).", st["caption"]))
+
+    story.append(Paragraph("5.2 Live Web Dashboard Demo Results (Fast TF-IDF vs. Live MiniLM-384D)", st["subsec"]))
+    demo_rows = [
+        ["KK Health (Preset)", "Live MiniLM", "health / URGENT", "v1.0: 99.2% vs v0.9: 85.6% (+13.6 pp)"],
+        ["RU Sports (Preset)", "Live MiniLM", "sports / STANDARD", "v1.0: 99.4% (43.1 ms) vs v0.9: 98.0%"],
+        ["KK Politics (Preset)", "Live MiniLM", "politics / URGENT", "v1.0: 86.5% (54.8 ms) vs v0.9: 45.4% (+41.1 pp)"],
+        ["DE Sci/Tech (Preset)", "Live MiniLM", "sci/tech / STANDARD", "v1.0: 96.0% (39.4 ms) vs v0.9: 84.1%"],
+        ["RU Music/Film (Custom)", "Fast TF-IDF", "entertainment / STD", "v1.0: 37.6% vs v0.9: 33.5% (bag-of-words limit)"],
+        ["RU Music/Film (Custom)", "Live MiniLM", "entertainment / STD", "v1.0: 100.0% (73.7 ms) vs v0.9: 99.8%"],
+        ["DE Football Final (Custom)", "Live MiniLM", "sports / STANDARD", "v1.0: 99.8% (40.1 ms) vs v0.9: 98.8%"],
+    ]
+    story.append(
+        _styled_table(
+            ["Live Input Case (4 Languages)", "Engine", "Topic / Queue", "Mitigated v1.0 vs. Baseline v0.9"],
+            demo_rows,
+            [126, 62, 102, USABLE_W - 290],
+            st,
+            vpad=1.6,
+        )
+    )
+    story.append(Spacer(1, 4))
+
+    demo_grid = Table(
+        [
+            [
+                _fig_flowable("demo_kk_health_minilm.jpg", max_w=246, max_h=96),
+                _fig_flowable("demo_kk_politics_minilm.jpg", max_w=246, max_h=96),
+            ],
+            [
+                _fig_flowable("demo_ru_entert_tfidf.jpg", max_w=246, max_h=96),
+                _fig_flowable("demo_ru_entert_minilm.jpg", max_w=246, max_h=96),
+            ],
+        ],
+        colWidths=[USABLE_W / 2.0, USABLE_W / 2.0],
+    )
+    demo_grid.setStyle(
+        TableStyle(
+            [
+                ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                ("BOX", (0, 0), (0, 0), 0.5, BORDER),
+                ("BOX", (1, 0), (1, 0), 0.5, BORDER),
+                ("BOX", (0, 1), (0, 1), 0.5, BORDER),
+                ("BOX", (1, 1), (1, 1), 0.5, BORDER),
+                ("LEFTPADDING", (0, 0), (-1, -1), 3),
+                ("RIGHTPADDING", (0, 0), (-1, -1), 3),
+                ("TOPPADDING", (0, 0), (-1, -1), 3),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
+            ]
+        )
+    )
+    story.append(demo_grid)
+    story.append(
+        Paragraph(
+            "Figure 4b. Live interactive web UI screenshots comparing v1.0-fair-mitigated vs. v0.9-raw-baseline across Kazakh urgent queues and unseen Russian inputs.",
+            st["caption"],
+        )
+    )
     story.append(PageBreak())
 
     # =========================================================================
@@ -876,7 +918,7 @@ def build_report(out_path: Path = REPORT_PDF_PATH) -> Path:
     story.append(Paragraph("Reproducibility & Deliverable Verification Map", st["subsec"]))
     repro_rows = [
         ["GitHub Repo & Notebooks", "01..04_stage*.ipynb (0 errors, 0 stderr)", "pip install -r requirements.txt ; python -m src.data_prep / stage1..4"],
-        ["Unit/API Tests & Lint", "10/10 pytest pass · ruff check pass", "ruff check --select I,UP,F,E --ignore E501 src/ tests/ scripts/ ; pytest -v tests/"],
+        ["Unit/API Tests & Lint", "12/12 pytest pass · ruff check pass", "ruff check --select I,UP,F,E --ignore E501 src/ tests/ scripts/ ; pytest -v tests/"],
         ["1-Page Model Card (Stage 3)", "docs/MODEL_CARD.md & .pdf (1 page exact)", "python -m src.stage3_ethics_bias"],
         ["Final Report PDF (Stage 5)", "reports/Voices_of_the_City_RK2_Report.pdf (8 pp.)", "python -m src.build_final_report"],
         ["Live 2-Min Defence Demo", "FastAPI TestClient or live HTTP server", "python scripts/run_demo.py   (or: uvicorn src.api:app --port 8000)"],
