@@ -50,7 +50,7 @@ from src.config import (
 )
 
 TOTAL_PAGES = 8
-REPORT_PDF_PATH = REPORTS_DIR / "Voices_of_the_City_RK2_Report.pdf"
+REPORT_PDF_PATH = REPORTS_DIR / "Voices_of_the_City_RK2_Report_Kantpay_Arsen.pdf"
 
 NAVY = colors.HexColor("#0F3D3E")
 FOREST_MID = colors.HexColor("#134E4A")
@@ -378,7 +378,8 @@ def build_report(out_path: Path = REPORT_PDF_PATH) -> Path:
             [Paragraph("Voices of the City: Multilingual Citizen Feedback Analysis", st["title"])],
             [
                 Paragraph(
-                    "Machine Learning II (RK2 Final Research Project) · Variant 3 · Author: Arsen Kantpay (Қантпай Әрсен) · Instructor: Kaussylkhanova A.T.<br/>"
+                    "Machine Learning II (RK2 Final Research Project) · Variant 3 · Author: Arsen Kantpay (Қантпай Әрсен)<br/>"
+                    "Group: IT2-2307 · ID: 37705 · Instructor: Kaussylkhanova A.T.<br/>"
                     'GitHub: <link href="https://github.com/Arsa06/rk2-voices-of-the-city" color="#99F6E4"><u>https://github.com/Arsa06/rk2-voices-of-the-city</u></link>',
                     st["subtitle"],
                 )
@@ -920,14 +921,14 @@ def build_report(out_path: Path = REPORT_PDF_PATH) -> Path:
         ["GitHub Repo & Notebooks", "01..04_stage*.ipynb (0 errors, 0 stderr)", "pip install -r requirements.txt ; python -m src.data_prep / stage1..4"],
         ["Unit/API Tests & Lint", "12/12 pytest pass · ruff check pass", "ruff check --select I,UP,F,E --ignore E501 src/ tests/ scripts/ ; pytest -v tests/"],
         ["1-Page Model Card (Stage 3)", "docs/MODEL_CARD.md & .pdf (1 page exact)", "python -m src.stage3_ethics_bias"],
-        ["Final Report PDF (Stage 5)", "reports/Voices_of_the_City_RK2_Report.pdf (8 pp.)", "python -m src.build_final_report"],
+        ["Final Report PDF (Stage 5)", "reports/Voices_of_the_City_RK2_Report_Kantpay_Arsen.pdf (8 pp.)", "python -m src.build_final_report"],
         ["Live 2-Min Defence Demo", "FastAPI TestClient or live HTTP server", "python scripts/run_demo.py   (or: uvicorn src.api:app --port 8000)"],
     ]
     story.append(
         _styled_table(
             ["Deliverable", "Verified Status", "Exact Reproduction Command"],
             repro_rows,
-            [125, 190, USABLE_W - 315],
+            [118, 214, USABLE_W - 332],
             st,
             vpad=2.6,
         )

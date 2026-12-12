@@ -101,4 +101,4 @@ stages:
       - docs/STAGE5_ESSAY_2030.md
       - src/build_final_report.py
     outs:
-      - reports/Voices_of_the_City_RK2_Report.pdf
+      - reports/Voices_of_the_City_RK2_Report_Kantpay_Arsen.pdf
