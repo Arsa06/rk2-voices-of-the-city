@@ -1,8 +1,8 @@
 """Comprehensive reproducible research report generator for Voices of the City (RK2).
 
-Compiles an exhaustive 25–40 page academic PDF report directly from `results/` JSON/CSV
+Compiles an exhaustive academic PDF monograph directly from `results/` JSON/CSV
 artifacts, `figures/` analytical plots, and live web UI demo captures using Deep Teal /
-Forest Slate typography and bundled Unicode DejaVuSans fonts.
+Forest Slate typography and Unicode Times New Roman 12 pt fonts (with DejaVuSerif fallback).
 
 Usage:
     python -m src.build_final_report
@@ -77,73 +77,116 @@ USABLE_W = PAGE_W - 2.0 * MARGIN_X
 
 
 def _register_unicode_fonts() -> None:
-    """Register bundled Matplotlib DejaVuSans fonts for full Unicode/Kazakh support."""
-    ttf_dir = Path(mpl.get_data_path()) / "fonts" / "ttf"
-    mapping = {
-        "DejaVu": "DejaVuSans.ttf",
-        "DejaVu-Bold": "DejaVuSans-Bold.ttf",
-        "DejaVu-Oblique": "DejaVuSans-Oblique.ttf",
-        "DejaVu-BoldOblique": "DejaVuSans-BoldOblique.ttf",
-        "DejaVuMono": "DejaVuSansMono.ttf",
+    """Register Unicode Times New Roman (with Liberation/DejaVuSerif fallback) + Mono."""
+    mpl_ttf = Path(mpl.get_data_path()) / "fonts" / "ttf"
+    candidates = [
+        (
+            Path(r"C:\Windows\Fonts"),
+            ("times.ttf", "timesbd.ttf", "timesi.ttf", "timesbi.ttf"),
+        ),
+        (
+            Path("/usr/share/fonts/truetype/msttcorefonts"),
+            (
+                "Times_New_Roman.ttf",
+                "Times_New_Roman_Bold.ttf",
+                "Times_New_Roman_Italic.ttf",
+                "Times_New_Roman_Bold_Italic.ttf",
+            ),
+        ),
+        (
+            Path("/usr/share/fonts/truetype/liberation"),
+            (
+                "LiberationSerif-Regular.ttf",
+                "LiberationSerif-Bold.ttf",
+                "LiberationSerif-Italic.ttf",
+                "LiberationSerif-BoldItalic.ttf",
+            ),
+        ),
+        (
+            mpl_ttf,
+            (
+                "DejaVuSerif.ttf",
+                "DejaVuSerif-Bold.ttf",
+                "DejaVuSerif-Italic.ttf",
+                "DejaVuSerif-BoldItalic.ttf",
+            ),
+        ),
+    ]
+    selected_dir: Path | None = None
+    selected_files: tuple[str, str, str, str] | None = None
+    for font_dir, font_files in candidates:
+        if all((font_dir / fname).is_file() for fname in font_files):
+            selected_dir = font_dir
+            selected_files = font_files
+            break
+    assert selected_dir is not None and selected_files is not None
+
+    family_map = {
+        "TimesRoman": selected_files[0],
+        "TimesRoman-Bold": selected_files[1],
+        "TimesRoman-Italic": selected_files[2],
+        "TimesRoman-BoldItalic": selected_files[3],
     }
-    for name, fname in mapping.items():
-        pdfmetrics.registerFont(TTFont(name, str(ttf_dir / fname)))
+    for name, fname in family_map.items():
+        pdfmetrics.registerFont(TTFont(name, str(selected_dir / fname)))
     registerFontFamily(
-        "DejaVu",
-        normal="DejaVu",
-        bold="DejaVu-Bold",
-        italic="DejaVu-Oblique",
-        boldItalic="DejaVu-BoldOblique",
+        "TimesRoman",
+        normal="TimesRoman",
+        bold="TimesRoman-Bold",
+        italic="TimesRoman-Italic",
+        boldItalic="TimesRoman-BoldItalic",
     )
+    pdfmetrics.registerFont(TTFont("DejaVuMono", str(mpl_ttf / "DejaVuSansMono.ttf")))
 
 
 def _build_styles() -> dict[str, ParagraphStyle]:
-    """Create consistent academic typography styles."""
+    """Create readable academic Times New Roman 12 pt typography styles."""
     base = getSampleStyleSheet()
     s: dict[str, ParagraphStyle] = {}
     s["title"] = ParagraphStyle(
         "ReportTitle",
         parent=base["Normal"],
-        fontName="DejaVu-Bold",
-        fontSize=19.0,
-        leading=23.0,
+        fontName="TimesRoman-Bold",
+        fontSize=21.0,
+        leading=25.0,
         textColor=colors.white,
     )
     s["subtitle"] = ParagraphStyle(
         "ReportSubtitle",
         parent=base["Normal"],
-        fontName="DejaVu",
-        fontSize=9.4,
-        leading=13.5,
+        fontName="TimesRoman",
+        fontSize=11.0,
+        leading=14.8,
         textColor=colors.HexColor("#E2E8F0"),
     )
     s["sec"] = ParagraphStyle(
         "SectionHeader",
         parent=base["Normal"],
-        fontName="DejaVu-Bold",
-        fontSize=11.8,
-        leading=15.0,
+        fontName="TimesRoman-Bold",
+        fontSize=14.0,
+        leading=17.5,
         textColor=colors.white,
     )
     s["subsec"] = ParagraphStyle(
         "SubSection",
         parent=base["Normal"],
-        fontName="DejaVu-Bold",
-        fontSize=10.0,
-        leading=13.0,
+        fontName="TimesRoman-Bold",
+        fontSize=12.5,
+        leading=16.0,
         textColor=NAVY,
-        spaceBefore=7,
-        spaceAfter=3,
+        spaceBefore=9,
+        spaceAfter=4,
+        keepWithNext=True,
     )
     s["body"] = ParagraphStyle(
         "Body",
         parent=base["Normal"],
-        fontName="DejaVu",
-        fontSize=9.05,
-        leading=13.0,
+        fontName="TimesRoman",
+        fontSize=12.0,
+        leading=15.6,
         textColor=DARK,
         alignment=TA_JUSTIFY,
-        spaceAfter=5.0,
+        spaceAfter=6.0,
     )
     s["body_left"] = ParagraphStyle(
         "BodyLeft",
@@ -153,68 +196,68 @@ def _build_styles() -> dict[str, ParagraphStyle]:
     s["callout"] = ParagraphStyle(
         "Callout",
         parent=base["Normal"],
-        fontName="DejaVu",
-        fontSize=8.9,
-        leading=12.6,
+        fontName="TimesRoman",
+        fontSize=12.0,
+        leading=15.2,
         textColor=DARK,
         alignment=TA_LEFT,
     )
     s["kpi_num"] = ParagraphStyle(
         "KpiNum",
         parent=base["Normal"],
-        fontName="DejaVu-Bold",
-        fontSize=10.5,
-        leading=13.2,
+        fontName="TimesRoman-Bold",
+        fontSize=12.5,
+        leading=15.0,
         textColor=NAVY,
         alignment=TA_CENTER,
     )
     s["kpi_lbl"] = ParagraphStyle(
         "KpiLbl",
         parent=base["Normal"],
-        fontName="DejaVu",
-        fontSize=7.4,
-        leading=9.6,
+        fontName="TimesRoman",
+        fontSize=9.2,
+        leading=11.5,
         textColor=SLATE,
         alignment=TA_CENTER,
     )
     s["th"] = ParagraphStyle(
         "TH",
         parent=base["Normal"],
-        fontName="DejaVu-Bold",
-        fontSize=7.7,
-        leading=9.8,
+        fontName="TimesRoman-Bold",
+        fontSize=9.2,
+        leading=11.4,
         textColor=colors.white,
         alignment=TA_LEFT,
     )
     s["td"] = ParagraphStyle(
         "TD",
         parent=base["Normal"],
-        fontName="DejaVu",
-        fontSize=7.55,
-        leading=9.7,
+        fontName="TimesRoman",
+        fontSize=9.0,
+        leading=11.4,
         textColor=DARK,
         alignment=TA_LEFT,
     )
     s["caption"] = ParagraphStyle(
         "Caption",
         parent=base["Normal"],
-        fontName="DejaVu-Oblique",
-        fontSize=7.8,
-        leading=10.2,
+        fontName="TimesRoman-Italic",
+        fontSize=10.0,
+        leading=12.8,
         textColor=MUTED,
         alignment=TA_CENTER,
-        spaceBefore=3,
-        spaceAfter=7,
+        spaceBefore=4,
+        spaceAfter=8,
     )
     s["small"] = ParagraphStyle(
         "SmallNote",
         parent=base["Normal"],
-        fontName="DejaVu",
-        fontSize=8.0,
-        leading=10.6,
+        fontName="TimesRoman",
+        fontSize=10.5,
+        leading=13.5,
         textColor=SLATE,
         alignment=TA_LEFT,
-        spaceAfter=3.5,
+        spaceAfter=4.0,
     )
     return s
 
@@ -344,7 +387,7 @@ def _figure_block(
 
 def _draw_chrome(canvas: Any, doc: Any) -> None:
     canvas.saveState()
-    canvas.setFont("DejaVu", 8.2)
+    canvas.setFont("TimesRoman", 10.5)
     canvas.setFillColor(MUTED)
     canvas.drawCentredString(PAGE_W / 2.0, 0.68 * cm, str(canvas.getPageNumber()))
     canvas.restoreState()
@@ -505,14 +548,14 @@ def _build_cover_and_toc(st: dict[str, ParagraphStyle], d: dict[str, Any]) -> li
             f"emergencies (<b>health</b>) and civic/regulatory petitions (<b>politics</b>). Using {dp['num_rows']:,} public anonymized texts from "
             f"<b>{dp['dataset_source']}</b> encoded via <i>{dp['embedding_model']}</i> ({dp['embedding_dim']}D), this research investigates why "
             f"naive multilingual NLP systematically fails low-resource groups and constructs an end-to-end, fairness-mitigated, drift-monitored microservice.",
-            st["body"],
+            st["body_left"],
         )
     )
     story.append(
         Paragraph(
             "In Stage 1, unsupervised geometry proves that raw 384D representations separate messages by language before topic: at <i>k</i>=2, UMAP-15 "
             "aligns almost exclusively with language, and at <i>k</i>=7 Kazakh collapses into a 99.0% single-language island (n=575). In Stage 2, we discover and "
-            "eliminate a 396-row upstream validation/test leakage defect, then compare conditional Beta-cVAE (swept across β ∈ [0.01, 10.0]) against a stabilized "
+            "eliminate a 396-row upstream validation/test leakage defect, then compare conditional Beta-cVAE (swept across β in [0.01, 10.0]) against a stabilized "
             "LayerNorm cWGAN-GP across 5 seeds. While cWGAN-GP preserves multilingual entropy (0.9820) and outperforms real-only training in TSTR, Beta-cVAE "
             "amplifies the Kazakh density bias (39.24%). In Stage 3, supervised evaluation on untouched test data exposes a severe disparity in raw routing "
             "(Kazakh Urgent TPR 0.5600 vs. 0.8400 elsewhere) and proves proxy leakage reaches 100% accuracy. Combining language-centroid subtraction with "
@@ -693,7 +736,7 @@ def _build_chapter2_stage1(st: dict[str, ParagraphStyle], d: dict[str, Any]) -> 
     story.append(Paragraph("2.3 Multi-Criteria Cluster Count Selection (k = 2..12)", st["subsec"]))
     story.append(
         Paragraph(
-            "We evaluate <i>k</i> ∈ [2..12] over 5 random seeds (42..46) across 4 internal metrics—Silhouette Score, Calinski-Harabasz Index, Davies-Bouldin "
+            "We evaluate <i>k</i> in [2..12] over 5 random seeds (42..46) across 4 internal metrics—Silhouette Score, Calinski-Harabasz Index, Davies-Bouldin "
             "Index, and KMeans Inertia—alongside external alignment (NMI<sub>topic</sub>, NMI<sub>lang</sub>, ARI<sub>topic</sub>). The sweep exposes an informative bifurcation: "
             "<b>k=2 maximizes Silhouette (PCA-15: 0.3254; UMAP-15: 0.4627)</b>, yet clusters partition <i>purely by language</i> (NMI_lang=0.3102 vs NMI_topic=0.0023). "
             "At <b>k=7</b>, UMAP-15 achieves a local Davies-Bouldin minimum (0.8661) and elbow knee aligned with the 7 true civic categories.",
@@ -837,7 +880,7 @@ def _build_chapter3_stage2(st: dict[str, ParagraphStyle], d: dict[str, Any]) -> 
     story.append(Paragraph("3.2 Beta-cVAE Regularization Sweep & Posterior Collapse Threshold", st["subsec"]))
     story.append(
         Paragraph(
-            f"Sweeping β ∈ [0.01, 10.0] reveals clear KL-vs-reconstruction mechanics: tiny β=0.01 leaves a 51.81-nat under-regularized prior (Val TSTR F1 0.6429), "
+            f"Sweeping β in [0.01, 10.0] reveals clear KL-vs-reconstruction mechanics: tiny β=0.01 leaves a 51.81-nat under-regularized prior (Val TSTR F1 0.6429), "
             f"whereas β ≥ 5.0 triggers <b>posterior collapse</b> (KL drops ≤ 0.91 nats, only <b>1.0–1.2 active units out of 16</b>, Val FED degrades to 0.78–0.88). "
             f"Automated validation selection (<i>val_tstr_f1 - 0.5 · val_fed</i>) selects <b>β = {s2['selected_beta']}</b>, balancing 14.0 active latent dimensions "
             f"with peak Val TSTR F1 (0.7757) and lowest Val FED (0.3471).",
@@ -862,7 +905,7 @@ def _build_chapter3_stage2(st: dict[str, ParagraphStyle], d: dict[str, Any]) -> 
     story.append(Paragraph("3.3 Latent Space Traversals, Interpolations & Retrieved Real Sentences", st["subsec"]))
     story.append(
         Paragraph(
-            "Linear spherical/Cartesian interpolation across latent codes (α ∈ [0.0, 1.0]) demonstrates smooth semantic and cross-lingual continuity. Below are "
+            "Linear spherical/Cartesian interpolation across latent codes (α in [0.0, 1.0]) demonstrates smooth semantic and cross-lingual continuity. Below are "
             "all 12 interpolation checkpoints followed by the top-1 nearest real training/validation sentences retrieved from raw generated vectors across all 7 topics:",
             st["body"],
         )
@@ -878,7 +921,7 @@ def _build_chapter3_stage2(st: dict[str, ParagraphStyle], d: dict[str, Any]) -> 
         [r["generator"], _esc(r["conditioned_topic"]), r["match_rank"], _fmt(r["cosine_sim"]), f"{r['retrieved_lang']}/{_esc(r['retrieved_topic'])}", "Yes" if r["topic_match"] == "True" else "No", _esc(r["retrieved_text"], 68)]
         for r in d["stage2_retrieved_sentences"]
     ]
-    story.append(_styled_table(["Generator", "Target Topic", "Rk", "Cos", "Retrieved Label", "Hit", "Nearest Real Corpus Sentence (Rank 1 & 2)"], all_ret_rows, [58, 72, 20, 38, 74, 24, USABLE_W - 286], st, vpad=2.1))
+    story.append(_styled_table(["Generator", "Target Topic", "Rk", "Cos", "Retrieved Label", "Hit", "Nearest Real Corpus Sentence (Rank 1 & 2)"], all_ret_rows, [58, 84, 24, 38, 96, 24, USABLE_W - 324], st, vpad=2.1))
     story.append(Spacer(1, 5))
     story.append(_figure_block("stage2_latent_and_interpolation.png", "Figure 3.2. Topic-clustered 16D latent space and smooth cross-topic / cross-language interpolation cosines.", st, max_h=175))
 
@@ -947,11 +990,11 @@ def _build_chapter3_stage2(st: dict[str, ParagraphStyle], d: dict[str, Any]) -> 
                     st,
                     vpad=2.7,
                 ),
-                Spacer(1, 5),
-                _figure_block("stage2_privacy_dcr.png", "Figure 3.5. DCR distance density vs. holdout reference and size-matched privacy memorization comparison.", st, max_h=175),
             ]
         )
     )
+    story.append(Spacer(1, 5))
+    story.append(_figure_block("stage2_privacy_dcr.png", "Figure 3.5. DCR distance density vs. holdout reference and size-matched privacy memorization comparison.", st, max_h=175))
     story.append(PageBreak())
     return story
 
@@ -1594,7 +1637,7 @@ def _build_chapter8_conclusion_viva(st: dict[str, ParagraphStyle], d: dict[str, 
 def _build_appendix_architecture(st: dict[str, ParagraphStyle], d: dict[str, Any]) -> list[Any]:
     story: list[Any] = []
     story.append(_section_banner("Appendix A — System Architecture, Module Manifest & Live Demo Guide", st))
-    story.append(Spacer(1, 6))
+    story.append(Spacer(1, 4))
 
     story.append(Paragraph("A.1 Repository Python Source Modules & Artifact Ownership", st["subsec"]))
     story.append(
@@ -1616,8 +1659,8 @@ def _build_appendix_architecture(st: dict[str, ParagraphStyle], d: dict[str, Any
         ["src/build_final_report.py", "Deterministic ReportLab compiler pulling verified JSON/CSV tables & PNG/JPG figures"],
         ["scripts/run_demo.py & tests/", "2-min automated CLI defence demo + 12 pytest API/drift/split-integrity assertions"],
     ]
-    story.append(_styled_table(["Repository File / Package", "Primary Engineering Responsibility & Outputs"], mod_rows, [155, USABLE_W - 155], st, vpad=2.8))
-    story.append(Spacer(1, 7))
+    story.append(_styled_table(["Repository File / Package", "Primary Engineering Responsibility & Outputs"], mod_rows, [155, USABLE_W - 155], st, vpad=2.1))
+    story.append(Spacer(1, 4))
 
     story.append(Paragraph("A.2 Reproducible 7-Stage DVC Directed Acyclic Graph (<code>dvc.yaml</code> &amp; <code>params.yaml</code>)", st["subsec"]))
     dvc_rows = [
@@ -1629,8 +1672,8 @@ def _build_appendix_architecture(st: dict[str, ParagraphStyle], d: dict[str, Any
         ["6. stage4_mlops", "python -m src.stage4_mlops", "figures/stage4_*.png (2), results/stage4_{metrics,drift,mlflow_runs}"],
         ["7. stage5_report", "python -m src.build_final_report", "reports/Voices_of_the_City_RK2_Report_Kantpay_Arsen.pdf"],
     ]
-    story.append(_styled_table(["DVC Stage", "Reproduction Command", "Verified Output Artifacts"], dvc_rows, [105, 155, USABLE_W - 260], st, vpad=2.6))
-    story.append(Spacer(1, 7))
+    story.append(_styled_table(["DVC Stage", "Reproduction Command", "Verified Output Artifacts"], dvc_rows, [105, 155, USABLE_W - 260], st, vpad=2.1))
+    story.append(Spacer(1, 4))
 
     story.append(Paragraph("A.3 Live Defence Walkthrough Sequence (Terminal & Interactive Web Dashboard)", st["subsec"]))
     story.append(
@@ -1645,7 +1688,7 @@ def _build_appendix_architecture(st: dict[str, ParagraphStyle], d: dict[str, Any
             st,
             bg=BG_TINT,
             accent=TEAL,
-            pad=(6.0, 6.0),
+            pad=(5.0, 4.5),
         )
     )
     return story
