@@ -52,15 +52,17 @@ from src.config import (
 TOTAL_PAGES = 8
 REPORT_PDF_PATH = REPORTS_DIR / "Voices_of_the_City_RK2_Report.pdf"
 
-NAVY = colors.HexColor("#0F2C59")
-TEAL = colors.HexColor("#0D9488")
-BLUE = colors.HexColor("#0072B2")
+NAVY = colors.HexColor("#0F3D3E")
+FOREST_MID = colors.HexColor("#134E4A")
+FOREST_DARK = colors.HexColor("#042F2E")
+TEAL = colors.HexColor("#14B8A6")
+BLUE = colors.HexColor("#134E4A")
 AMBER = colors.HexColor("#B45309")
 SLATE = colors.HexColor("#334155")
 DARK = colors.HexColor("#0F172A")
 MUTED = colors.HexColor("#64748B")
 BG_LIGHT = colors.HexColor("#F8FAFC")
-BG_TINT = colors.HexColor("#EFF6FF")
+BG_TINT = colors.HexColor("#ECFDF5")
 BG_TEAL = colors.HexColor("#F0FDFA")
 BG_WARN = colors.HexColor("#FFFBEB")
 BORDER = colors.HexColor("#CBD5E1")
@@ -395,14 +397,15 @@ def build_report(out_path: Path = REPORT_PDF_PATH) -> Path:
     banner.setStyle(
         TableStyle(
             [
-                ("BACKGROUND", (0, 0), (-1, -1), NAVY),
+                ("BACKGROUND", (0, 0), (0, 0), FOREST_MID),
+                ("BACKGROUND", (0, 1), (0, 1), FOREST_DARK),
                 ("LEFTPADDING", (0, 0), (-1, -1), 12),
                 ("RIGHTPADDING", (0, 0), (-1, -1), 12),
                 ("TOPPADDING", (0, 0), (0, 0), 11),
-                ("BOTTOMPADDING", (0, 0), (0, 0), 3),
-                ("TOPPADDING", (0, 1), (0, 1), 1),
+                ("BOTTOMPADDING", (0, 0), (0, 0), 5),
+                ("TOPPADDING", (0, 1), (0, 1), 5),
                 ("BOTTOMPADDING", (0, 1), (0, 1), 10),
-                ("LINEBELOW", (0, 1), (0, 1), 2.5, TEAL),
+                ("LINEBELOW", (0, 1), (0, 1), 2.8, TEAL),
             ]
         )
     )

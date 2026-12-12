@@ -10,12 +10,14 @@ INDEX_HTML: str = """<!DOCTYPE html>
   <title>Voices of the City — Multilingual Citizen Feedback Router</title>
   <style>
     :root {
-      --navy: #0F2C59;
+      --navy: #0F3D3E;
+      --forest-mid: #134E4A;
+      --forest-dark: #042F2E;
       --teal: #0D9488;
-      --blue: #0072B2;
-      --bg: #F8FAFC;
+      --blue: #14B8A6;
+      --bg: #F4F9F8;
       --card: #FFFFFF;
-      --border: #CBD5E1;
+      --border: #CBE2DF;
       --text: #0F172A;
       --muted: #475569;
       --urgent-bg: #FEF2F2;
@@ -36,9 +38,9 @@ INDEX_HTML: str = """<!DOCTYPE html>
       line-height: 1.45;
     }
     header {
-      background: var(--navy);
+      background: linear-gradient(135deg, #134E4A 0%, #0F3D3E 52%, #042F2E 100%);
       color: #FFFFFF;
-      border-bottom: 4px solid var(--teal);
+      border-bottom: 4px solid #14B8A6;
       padding: 16px 24px;
     }
     .header-inner {
@@ -121,16 +123,16 @@ INDEX_HTML: str = """<!DOCTYPE html>
       margin-bottom: 12px;
     }
     .preset-btn {
-      background: #EFF6FF;
+      background: #ECFDF5;
       color: var(--navy);
-      border: 1px solid #BFDBFE;
+      border: 1px solid #A7F3D0;
       border-radius: 6px;
       padding: 5px 10px;
       font-size: 0.78rem;
       font-weight: 600;
       cursor: pointer;
     }
-    .preset-btn:hover { background: #DBEAFE; }
+    .preset-btn:hover { background: #D1FAE5; }
     label.field-label {
       display: block;
       font-size: 0.8rem;
@@ -217,10 +219,10 @@ INDEX_HTML: str = """<!DOCTYPE html>
       font-weight: 700;
       cursor: pointer;
     }
-    .btn-primary:hover { background: #0F766E; }
+    .btn-primary:hover { background: var(--navy); }
     .btn-secondary {
       flex: 1 1 160px;
-      background: var(--navy);
+      background: linear-gradient(135deg, #134E4A, #042F2E);
       color: #FFFFFF;
       border: none;
       border-radius: 8px;
@@ -229,7 +231,7 @@ INDEX_HTML: str = """<!DOCTYPE html>
       font-weight: 600;
       cursor: pointer;
     }
-    .btn-secondary:hover { background: #1E3A8A; }
+    .btn-secondary:hover { background: #042F2E; }
     .btn-primary:disabled, .btn-secondary:disabled {
       opacity: 0.6;
       cursor: wait;
@@ -312,11 +314,11 @@ INDEX_HTML: str = """<!DOCTYPE html>
     }
     .prob-bar-fill {
       height: 100%;
-      background: var(--blue);
+      background: #2DD4BF;
       border-radius: 999px;
       transition: width 0.25s ease;
     }
-    .prob-bar-fill.top { background: var(--teal); }
+    .prob-bar-fill.top { background: var(--navy); }
     .disclaimer {
       margin-top: 12px;
       padding: 9px 11px;
